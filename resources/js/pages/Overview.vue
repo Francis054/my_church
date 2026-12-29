@@ -5,19 +5,30 @@ import LoadingNote from '../components/LoadingNote.vue';
 import PageHeader from '../components/PageHeader.vue';
 import StatTile from '../components/StatTile.vue';
 import { api } from '../lib/api';
-import { formatDate } from '../lib/format';
+import { formatDate, formatLongDate, formatTime, today } from '../lib/format';
 import { formatMoney, sumMoney } from '../lib/money';
 import { session } from '../lib/session';
 
 const summary = ref(null);
 const members = ref([]);
+const events = ref([]);
 
 // The server leaves `giving` out for a secretary, so the money never reaches the page.
 const giving = computed(() => summary.value.giving);
 const newest = computed(() => [...members.value].sort((a, b) => b.id - a.id).slice(0, 5));
+const comingUp = computed(() =>
+    events.value
+        .filter((event) => event.starts_at >= today())
+        .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        .slice(0, 3),
+);
 
 onMounted(async () => {
-    [summary.value, members.value] = await Promise.all([api.get('summary'), api.get('members')]);
+    [summary.value, members.value, events.value] = await Promise.all([
+        api.get('summary'),
+        api.get('members'),
+        api.get('events'),
+    ]);
 });
 </script>
 
@@ -42,6 +53,27 @@ onMounted(async () => {
             <div class="card-body">
                 <GivingChart :year="giving.year" :tithes="giving.tithes" :dues="giving.dues" />
             </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Coming up</h2>
+                <div class="card-actions">
+                    <RouterLink class="btn btn-secondary btn-sm" to="/app/events">All events</RouterLink>
+                </div>
+            </div>
+            <p v-if="!comingUp.length" class="card-body card-subtitle">No events are planned.</p>
+            <ul v-else class="simple-list">
+                <li v-for="event in comingUp" :key="event.id">
+                    <strong>{{ event.title }}</strong>
+                    <span class="badge" :class="{ 'badge-mint': event.is_public }">{{
+                        event.is_public ? 'Public' : 'Staff only'
+                    }}</span>
+                    <span class="simple-list-end"
+                        >{{ formatLongDate(event.starts_at) }}, {{ formatTime(event.starts_at) }}</span
+                    >
+                </li>
+            </ul>
         </section>
 
         <section class="card">
