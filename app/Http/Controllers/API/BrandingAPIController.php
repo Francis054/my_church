@@ -41,6 +41,8 @@ class BrandingAPIController extends AppBaseController
             'social_links.*' => 'nullable|string|max:255|url:https',
             'hidden_sections' => 'present|array',
             'hidden_sections.*' => ['distinct', Rule::in(self::SECTIONS)],
+        ], [
+            'social_links.*.url' => 'Use a full web address that starts with https://',
         ]);
         $data['social_links'] = array_filter($data['social_links']);
 
