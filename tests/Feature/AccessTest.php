@@ -17,7 +17,7 @@ class AccessTest extends TestCase
     /** Reads the real route list, so a new route without a login check fails here. */
     public function test_every_api_route_needs_a_login_unless_listed(): void
     {
-        $open = ['api/login', 'api/register'];
+        $open = ['api/login', 'api/register', 'api/public/churches/{slug}'];
 
         foreach (Route::getRoutes() as $route) {
             if (str_starts_with($route->uri(), 'api/') && ! in_array($route->uri(), $open, true)) {

@@ -21,7 +21,37 @@ class Church extends Model
         'address',
         'email',
         'mission_statement',
+        'tagline',
+        'about',
+        'primary_color',
+        'accent_color',
+        'theme_mode',
+        'heading_font',
+        'corner_style',
+        'service_times',
+        'social_links',
+        'hidden_sections',
     ];
+
+    // The same defaults as the database, so a church that was just created has them too.
+    protected $attributes = [
+        'primary_color' => '#000261',
+        'accent_color' => '#007580',
+        'theme_mode' => 'system',
+        'heading_font' => 'sans',
+        'corner_style' => 'soft',
+    ];
+
+    protected function casts(): array
+    {
+        return ['service_times' => 'array', 'social_links' => 'array', 'hidden_sections' => 'array'];
+    }
+
+    /** A path rather than a full address, so it works on whatever host serves the site. */
+    public function imageUrl(string $image): ?string
+    {
+        return $this->{$image} ? '/storage/'.$this->{$image} : null;
+    }
 
     protected static function booted(): void
     {

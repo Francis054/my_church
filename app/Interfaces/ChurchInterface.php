@@ -37,4 +37,12 @@ interface ChurchInterface
      * The function delete a record
      */
     public function delete(int $id): Church;
+
+    /**
+     * Saves the path of a new logo or cover image and deletes the old file
+     *
+     * @param  string  $image  logo or cover_image
+     * @param  ?string  $path  null removes the image
+     */
+    public function replaceImage(int $id, string $image, ?string $path): Church;
 }
