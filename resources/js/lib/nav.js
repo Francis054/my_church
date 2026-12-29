@@ -9,6 +9,14 @@ export const NAV = [
         ],
     },
     {
+        label: 'Giving',
+        ability: 'money',
+        items: [
+            { to: '/app/tithes', icon: 'coin', label: 'Tithes' },
+            { to: '/app/dues', icon: 'receipt', label: 'Dues' },
+        ],
+    },
+    {
         label: 'Settings',
         ability: 'settings',
         items: [
