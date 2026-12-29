@@ -395,3 +395,8 @@
         gap: 64px;
     }
 }
+
+/* As a whole page (not the studio preview) the site fills the window. */
+.site-page {
+    min-height: 100vh;
+}

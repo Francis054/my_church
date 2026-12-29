@@ -571,3 +571,8 @@
         width: 100%;
     }
 }
+
+/* The link at the foot of the sidebar that opens the public website. */
+.sidebar-foot {
+    border-top: 1px solid var(--color-border);
+}
