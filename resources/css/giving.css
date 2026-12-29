@@ -1,0 +1,240 @@
+/* Figures, the monthly chart and the dues pages. */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: var(--space-4);
+}
+
+.stat-tile {
+    gap: var(--space-1);
+    padding: var(--space-5);
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 5.5vw, 28px);
+    font-weight: 900;
+    letter-spacing: -0.75px;
+    line-height: 1.2;
+    color: var(--color-brand);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.stat-note {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* --- A short list inside a card --- */
+.simple-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.simple-list li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.simple-list li:first-child {
+    border-top: 0;
+}
+
+.simple-list-end {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* --- Monthly chart --- */
+.chart {
+    margin: 0;
+}
+
+.chart-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-4);
+}
+
+.chart-legend {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.chart-legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.chart-key {
+    width: 14px;
+    height: 14px;
+}
+
+.chart-readout {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-readout strong {
+    color: var(--color-text);
+}
+
+.chart-plot {
+    display: flex;
+    gap: var(--space-3);
+    height: 240px;
+}
+
+/* The scale labels line up with the top, middle and bottom of the bars. */
+.chart-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    font-size: 11px;
+    color: var(--color-text-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-months {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    border-top: 1px dashed var(--color-border);
+}
+
+.chart-month {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chart-month:hover {
+    background: var(--color-surface-active);
+}
+
+.chart-bars {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 12%;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chart-bar {
+    flex: 1;
+    max-width: 22px;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* Solid for tithes, outlined for dues: the two differ by more than colour. */
+.chart-bar-tithes {
+    background: var(--color-brand);
+}
+
+.chart-bar-dues {
+    background: var(--color-card-opaque);
+    border: 2px solid var(--color-brand-teal);
+}
+
+.chart-bars .chart-bar-dues {
+    border-bottom: 0;
+}
+
+.chart-label {
+    height: 24px;
+    padding-top: 6px;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--color-text-faint);
+}
+
+.chart-table {
+    margin-top: var(--space-4);
+}
+
+.chart-table summary {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-link);
+    cursor: pointer;
+}
+
+.chart-table .table {
+    margin-top: var(--space-3);
+}
+
+.chart-table th[scope='row'] {
+    border-top: 1px solid var(--color-border-subtle);
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text);
+}
+
+/* --- Dues --- */
+.choice-inline {
+    display: flex;
+    align-items: center;
+}
+
+.choice-inline .form-label {
+    float: left;
+    margin: 0 var(--space-3) 0 0;
+    color: var(--color-text-faint);
+}
+
+.owes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-subtle);
+}
+
+@media (max-width: 560px) {
+    .chart-plot {
+        height: 200px;
+    }
+
+    .chart-label {
+        letter-spacing: 0;
+    }
+
+    .chart-label span {
+        display: none;
+    }
+}

@@ -44,6 +44,21 @@ const router = createRouter({
                     meta: { title: 'Edit member', ability: 'records' },
                 },
                 {
+                    path: 'tithes',
+                    component: () => import('./pages/giving/Tithes.vue'),
+                    meta: { title: 'Tithes', ability: 'money' },
+                },
+                {
+                    path: 'dues',
+                    component: () => import('./pages/giving/DuesList.vue'),
+                    meta: { title: 'Dues', ability: 'money' },
+                },
+                {
+                    path: 'dues/:id(\\d+)',
+                    component: () => import('./pages/giving/DuesYear.vue'),
+                    meta: { title: 'Dues statement', ability: 'money' },
+                },
+                {
                     path: 'settings/branding',
                     component: () => import('./pages/settings/Branding.vue'),
                     meta: { title: 'Branding', ability: 'settings' },
