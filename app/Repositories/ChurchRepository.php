@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Interfaces\ChurchInterface;
 use App\Models\Church;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Storage;
 
 class ChurchRepository implements ChurchInterface
 {
@@ -59,6 +60,21 @@ class ChurchRepository implements ChurchInterface
     {
         $church = $this->find($id);
         $church->delete();
+
+        return $church;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function replaceImage(int $id, string $image, ?string $path): Church
+    {
+        $church = $this->find($id);
+        $old = $church->{$image};
+        $church->forceFill([$image => $path])->save();
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
 
         return $church;
     }

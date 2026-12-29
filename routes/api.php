@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\API\AuthAPIController;
+use App\Http\Controllers\API\BrandingAPIController;
 use App\Http\Controllers\API\ChurchAPIController;
 use App\Http\Controllers\API\DuesAPIController;
 use App\Http\Controllers\API\DuesPaymentAPIController;
 use App\Http\Controllers\API\MemberAPIController;
+use App\Http\Controllers\API\PublicSiteAPIController;
 use App\Http\Controllers\API\SummaryAPIController;
 use App\Http\Controllers\API\TitheAPIController;
 use App\Http\Controllers\API\UserAPIController;
@@ -12,6 +14,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('register', [AuthAPIController::class, 'register'])->middleware('throttle:register');
 Route::post('login', [AuthAPIController::class, 'login'])->middleware('throttle:login');
+
+// Church websites, open to everyone.
+Route::get('public/churches/{slug}', [PublicSiteAPIController::class, 'show'])->middleware('throttle:120,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('auth')->group(function () {
@@ -39,6 +44,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::put('church', [ChurchAPIController::class, 'update']);
+        Route::put('church/branding', [BrandingAPIController::class, 'update']);
+        Route::post('church/images/{image}', [BrandingAPIController::class, 'storeImage'])->whereIn('image', ['logo', 'cover_image']);
+        Route::delete('church/images/{image}', [BrandingAPIController::class, 'destroyImage'])->whereIn('image', ['logo', 'cover_image']);
         Route::apiResource('users', UserAPIController::class);
     });
 });
