@@ -5,25 +5,18 @@ namespace App\Repositories;
 use App\Interfaces\DuesPaymentInterface;
 use App\Models\DuesPayment;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class DuesPaymentRepository implements DuesPaymentInterface
 {
-    private DuesPayment $dues_payment;
-
-    /**
-     * Create a new class instance.
-     */
-    public function __construct(DuesPayment $dues_payment)
-    {
-        $this->dues_payment = $dues_payment;
-    }
+    public function __construct(private DuesPayment $dues_payment, private DuesBalances $balances) {}
 
     /**
      * {@inheritDoc}
      */
     public function all(): Collection
     {
-        return $this->dues_payment->orderBy('id', 'desc')->get();
+        return $this->dues_payment->with(['member', 'dues'])->orderByDesc('paid_on')->orderByDesc('id')->get();
     }
 
     public function find($id): DuesPayment
@@ -36,20 +29,29 @@ class DuesPaymentRepository implements DuesPaymentInterface
      */
     public function create(array $data): DuesPayment
     {
-        $dues_payment = $this->dues_payment->create($data);
+        return DB::transaction(function () use ($data) {
+            $dues = $this->balances->lock($data['dues_id']);
+            $payment = $this->dues_payment->create([...$data, 'balance' => 0]);
+            $this->balances->recalculate($dues, $payment->member_id);
 
-        return $dues_payment;
+            return $payment->refresh();
+        });
     }
 
     /**
-     * {@inheritDoc}
+     * Corrects the amount or date. A payment entered for the wrong member or
+     * year is deleted and entered again.
      */
     public function update(int $id, array $data): DuesPayment
     {
-        $dues_payment = $this->find($id);
-        $dues_payment->update($data);
+        return DB::transaction(function () use ($id, $data) {
+            $payment = $this->find($id);
+            $dues = $this->balances->lock($payment->dues_id);
+            $payment->update($data);
+            $this->balances->recalculate($dues, $payment->member_id);
 
-        return $dues_payment;
+            return $payment->refresh();
+        });
     }
 
     /**
@@ -57,9 +59,13 @@ class DuesPaymentRepository implements DuesPaymentInterface
      */
     public function delete(int $id): DuesPayment
     {
-        $dues_payment = $this->find($id);
-        $dues_payment->delete();
+        return DB::transaction(function () use ($id) {
+            $payment = $this->find($id);
+            $dues = $this->balances->lock($payment->dues_id);
+            $payment->delete();
+            $this->balances->recalculate($dues, $payment->member_id);
 
-        return $dues_payment;
+            return $payment;
+        });
     }
 }

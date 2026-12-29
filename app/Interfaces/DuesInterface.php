@@ -37,4 +37,11 @@ interface DuesInterface
      * The function delete a record
      */
     public function delete(int $id): Dues;
+
+    /**
+     * What every member has paid and still owes for one year's dues
+     *
+     * @return array<int, array{member_id: int, member_name: string, paid: string, balance: string}>
+     */
+    public function statement(int $id): array;
 }

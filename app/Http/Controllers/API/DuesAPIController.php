@@ -6,109 +6,61 @@ use App\Enum\APIActions;
 use App\Http\Controllers\AppBaseController;
 use App\Http\Resources\DuesResource;
 use App\Interfaces\DuesInterface;
+use App\Support\Money;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class DuesAPIController extends AppBaseController
 {
-    private DuesInterface $dues_interface;
+    public function __construct(private DuesInterface $dues_interface) {}
 
-    public function __construct(DuesInterface $dues_interface)
+    public function index(): JsonResponse
     {
-        $this->dues_interface = $dues_interface;
+        return $this->successResponse(DuesResource::collection($this->dues_interface->all()), APIActions::GET);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request): JsonResponse
     {
-        try {
-            $response = $this->dues_interface->all();
+        $data = $request->validate($this->rules());
 
-            return $this->successResponse(DuesResource::collection($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new DuesResource($this->dues_interface->create($data)), APIActions::CREATED);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show(int $due): JsonResponse
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'amount' => 'required|decimal:2',
-                'year' => 'required|integer',
-                'status' => 'string',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->dues_interface->create($request->all());
-
-            return $this->successResponse(new DuesResource($response), APIActions::CREATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new DuesResource($this->dues_interface->find($due)), APIActions::GET);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, int $due): JsonResponse
     {
-        try {
-            $response = $this->dues_interface->find($id);
+        $this->dues_interface->find($due);
+        $data = $request->validate($this->rules($due));
 
-            return $this->successResponse(new DuesResource($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new DuesResource($this->dues_interface->update($due, $data)), APIActions::UPDATED);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(int $due): JsonResponse
     {
-        try {
-            $dues = $this->dues_interface->find($id);
-            if (empty($dues)) {
-                return $this->errorResponse('Dues not found', APIActions::VALIDATION);
-            }
+        $this->dues_interface->delete($due);
 
-            $validator = Validator::make($request->all(), [
-                'amount' => 'required|decimal:2',
-                'year' => 'required|integer',
-                'status' => 'string',
-            ]);
-
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->dues_interface->update($id, $request->all());
-
-            return $this->successResponse(new DuesResource($response), APIActions::UPDATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(null, APIActions::DELETED);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    /** What every member has paid and still owes. */
+    public function statement(int $due): JsonResponse
     {
-        try {
-            $response = $this->dues_interface->delete($id);
+        return $this->successResponse($this->dues_interface->statement($due), APIActions::GET);
+    }
 
-            return $this->successResponse(new DuesResource($response), APIActions::DELETED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+    private function rules(?int $id = null): array
+    {
+        $oncePerYear = Rule::unique('dues')->where('church_id', Auth::user()->church_id)->withoutTrashed()->ignore($id);
+
+        return [
+            'amount' => Money::RULE,
+            'year' => ['required', 'integer', 'between:2000,2100', $oncePerYear],
+        ];
     }
 }

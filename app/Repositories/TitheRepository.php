@@ -23,7 +23,7 @@ class TitheRepository implements TitheInterface
      */
     public function all(): Collection
     {
-        return $this->tithe->orderBy('id', 'desc')->get();
+        return $this->tithe->with('member')->orderByDesc('paid_on')->orderByDesc('id')->get();
     }
 
     public function find($id): Tithe

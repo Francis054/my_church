@@ -6,112 +6,62 @@ use App\Enum\APIActions;
 use App\Http\Controllers\AppBaseController;
 use App\Http\Resources\DuesPaymentResource;
 use App\Interfaces\DuesPaymentInterface;
+use App\Support\Money;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class DuesPaymentAPIController extends AppBaseController
 {
-    private DuesPaymentInterface $dues_payment_interface;
+    public function __construct(private DuesPaymentInterface $dues_payment_interface) {}
 
-    public function __construct(DuesPaymentInterface $dues_payment_interface)
+    public function index(): JsonResponse
     {
-        $this->dues_payment_interface = $dues_payment_interface;
+        return $this->successResponse(DuesPaymentResource::collection($this->dues_payment_interface->all()), APIActions::GET);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request): JsonResponse
     {
-        try {
-            $response = $this->dues_payment_interface->all();
+        $data = $request->validate($this->rules());
+        $data['user_id'] = $request->user()->id;
 
-            return $this->successResponse(DuesPaymentResource::collection($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new DuesPaymentResource($this->dues_payment_interface->create($data)), APIActions::CREATED);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show(int $dues_payment): JsonResponse
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'user_id' => 'required|integer',
-                'member_id' => 'required|integer',
-                'dues_id' => 'required|integer',
-                'amount_paid' => 'required|integer',
-                'balance' => 'required|integer',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->dues_payment_interface->create($request->all());
-
-            return $this->successResponse(new DuesPaymentResource($response), APIActions::CREATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new DuesPaymentResource($this->dues_payment_interface->find($dues_payment)), APIActions::GET);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, int $dues_payment): JsonResponse
     {
-        try {
-            $response = $this->dues_payment_interface->find($id);
+        $this->dues_payment_interface->find($dues_payment);
+        $data = $request->validate($this->amountAndDate());
 
-            return $this->successResponse(new DuesPaymentResource($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new DuesPaymentResource($this->dues_payment_interface->update($dues_payment, $data)), APIActions::UPDATED);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(int $dues_payment): JsonResponse
     {
-        try {
-            $payment = $this->dues_payment_interface->find($id);
-            if (empty($payment)) {
-                return $this->errorResponse('Dues payment not found', APIActions::VALIDATION);
-            }
+        $this->dues_payment_interface->delete($dues_payment);
 
-            $validator = Validator::make($request->all(), [
-                'user_id' => 'required|integer',
-                'member_id' => 'required|integer',
-                'dues_id' => 'required|integer',
-                'amount_paid' => 'required|integer',
-                'balance' => 'required|integer',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->dues_payment_interface->update($id, $request->all());
-
-            return $this->successResponse(new DuesPaymentResource($response), APIActions::UPDATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(null, APIActions::DELETED);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    private function rules(): array
     {
-        try {
-            $response = $this->dues_payment_interface->delete($id);
+        $church = Auth::user()->church_id;
 
-            return $this->successResponse(new DuesPaymentResource($response), APIActions::DELETED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return [
+            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->where('church_id', $church)->withoutTrashed()],
+            'dues_id' => ['required', 'integer', Rule::exists('dues', 'id')->where('church_id', $church)->withoutTrashed()],
+            ...$this->amountAndDate(),
+        ];
+    }
+
+    private function amountAndDate(): array
+    {
+        return ['amount_paid' => Money::RULE, 'paid_on' => 'required|date_format:Y-m-d|before_or_equal:today'];
     }
 }
