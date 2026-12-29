@@ -1,9 +1,12 @@
 <script setup>
-import { computed, useId } from 'vue';
+import { computed, useAttrs, useId } from 'vue';
 
 // A label above a control, with the hint and the error tied to it for screen
-// readers. Extra attributes (type, required, autocomplete...) go to the control.
+// readers. Extra attributes (type, required, autocomplete...) go to the control;
+// a class goes to the wrapper, so the field can be placed in a grid.
 defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
+const controlAttrs = computed(() => ({ ...attrs, class: undefined }));
 
 const props = defineProps({
     label: { type: String, required: true },
@@ -22,10 +25,10 @@ const describedBy = computed(() => {
 </script>
 
 <template>
-    <div class="field">
+    <div class="field" :class="attrs.class">
         <label class="form-label" :for="id">
             {{ label }}
-            <span v-if="!('required' in $attrs)" class="form-label-optional">optional</span>
+            <span v-if="!('required' in attrs)" class="form-label-optional">optional</span>
         </label>
         <select
             v-if="as === 'select'"
@@ -35,7 +38,7 @@ const describedBy = computed(() => {
             :class="{ 'is-invalid': error }"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="describedBy"
-            v-bind="$attrs"
+            v-bind="controlAttrs"
         >
             <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
@@ -47,7 +50,7 @@ const describedBy = computed(() => {
             :class="{ 'is-invalid': error }"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="describedBy"
-            v-bind="$attrs"
+            v-bind="controlAttrs"
         ></textarea>
         <input
             v-else
@@ -57,7 +60,7 @@ const describedBy = computed(() => {
             :class="{ 'is-invalid': error }"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="describedBy"
-            v-bind="$attrs"
+            v-bind="controlAttrs"
         />
         <p v-if="hint" :id="`${id}-hint`" class="form-text">{{ hint }}</p>
         <p v-if="error" :id="`${id}-error`" class="invalid-feedback">{{ error }}</p>

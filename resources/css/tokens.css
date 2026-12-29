@@ -72,6 +72,7 @@
     /* Text over a cover photo sits on a dark scrim in both themes. */
     --color-hero-scrim: rgba(0, 0, 0, 0.6);
     --color-on-hero: #ffffff;
+    --color-hero-ink: #111118;
 
     --color-user-bg: #e2e8f0;
 
@@ -195,6 +196,7 @@
 
     --color-hero-scrim: rgba(0, 0, 0, 0.6);
     --color-on-hero: #ffffff;
+    --color-hero-ink: #111118;
 
     --color-user-bg: #2d2d3d;
 
