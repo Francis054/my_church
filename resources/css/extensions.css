@@ -1,0 +1,246 @@
+/* App-specific rules, built from the same tokens as the design system. */
+
+/* --- Helpers --- */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+/* --- Forms --- */
+.field {
+    min-width: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: var(--space-4) var(--space-5);
+}
+
+.form-grid .span-all {
+    grid-column: 1 / -1;
+}
+
+.form-label-optional {
+    margin-left: var(--space-1);
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: var(--color-text-muted);
+}
+
+/* --- Dialog --- */
+.modal {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-card-opaque);
+    color: var(--color-text);
+    box-shadow: 0 10px 30px -5px var(--color-shadow-lg);
+}
+
+.modal::backdrop {
+    background: var(--color-backdrop);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+}
+
+.modal-body p {
+    margin: 0;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-subtle);
+}
+
+/* --- Dropdown menu --- */
+.menu {
+    position: relative;
+}
+
+.menu-caret {
+    width: 16px;
+    height: 16px;
+    color: var(--color-text-muted);
+}
+
+.menu-list {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: 1000;
+    min-width: 200px;
+    padding: var(--space-1);
+    background: var(--color-card-opaque);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 10px 30px -5px var(--color-shadow-lg);
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu-item:hover {
+    background: var(--color-surface-active);
+    color: var(--color-brand-dark);
+}
+
+.menu-item svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* --- Church logo, or initials when there is none --- */
+.church-mark {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-card);
+    object-fit: contain;
+}
+
+.church-mark-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-btn-primary-bg);
+    border: 1px solid var(--color-btn-primary-border);
+    color: var(--color-btn-primary-text);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.45px;
+    text-transform: uppercase;
+}
+
+/* --- Empty state --- */
+.empty-icon {
+    display: inline-flex;
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-radius: var(--radius-chip);
+    background: var(--color-surface-active);
+    color: var(--color-brand-dark);
+}
+
+.empty-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* --- Tables --- */
+.table .is-numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.table .table-actions {
+    width: 1%;
+}
+
+/* On a phone a wide table would scroll sideways, so each row becomes a small
+   card: the column label (from data-label) on the left, the value on the right. */
+@media (max-width: 640px) {
+    .table-stack thead {
+        display: none;
+    }
+
+    .table-stack tr {
+        display: block;
+        padding: var(--space-3) var(--space-4);
+        border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .table-stack td {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: var(--space-1) 0;
+        border: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--color-text-faint);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-align: left;
+        padding-top: 3px;
+    }
+
+    .table-stack .table-actions {
+        width: auto;
+        justify-content: flex-end;
+    }
+}
+
+/* --- Standalone pages --- */
+.standalone-corner {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    z-index: 1;
+}
+
+.standalone-message {
+    text-align: center;
+}
+
+.standalone-message p {
+    color: var(--color-text-secondary);
+    margin: var(--space-3) 0 0;
+}

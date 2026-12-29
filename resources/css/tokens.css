@@ -1,0 +1,241 @@
+/* Design tokens: the single source of truth for colour, spacing and radius.
+ * No rule outside this file names a raw colour.
+ *
+ * - Every colour has a light value and a dark value. The blocks match
+ *   [data-theme] on any element, not only <html>, so the website preview in the
+ *   branding studio can show the other theme inside the page.
+ * - A new colour is a new token named --color-<domain>-<role> in BOTH blocks.
+ * - Every text and background pair reaches WCAG 2.1 AA in both themes.
+ * - A church's own colours, corners and heading font replace some of these at
+ *   run time. See resources/js/lib/branding.js.
+ */
+
+:root,
+[data-theme='light'] {
+    /* Native widgets (date pickers, scrollbars, select popups) follow the theme */
+    color-scheme: light;
+
+    --color-bg: #fcf9f8;
+    --color-surface: #f8fafc;
+    --color-surface-glass: rgba(255, 255, 255, 0.8);
+    --color-surface-hover: rgba(238, 242, 255, 0.3);
+    --color-surface-active: rgba(238, 242, 255, 0.5);
+    --color-surface-subtle: rgba(248, 250, 252, 0.5);
+    --color-card: rgba(255, 255, 255, 0.8);
+    --color-card-border: rgba(255, 255, 255, 0.3);
+    --color-card-opaque: #ffffff;
+
+    --color-border: #e2e8f0;
+    --color-border-subtle: #f1f5f9;
+    --color-border-input: transparent;
+
+    --color-text: #1b1c1c;
+    --color-text-heading: #1e1b4b;
+    --color-text-secondary: #454654;
+    --color-text-muted: #64748b;
+    --color-text-faint: #657288;
+    --color-text-placeholder: #5f6a7e;
+
+    --color-brand: #000261;
+    --color-brand-dark: #312e81;
+    --color-brand-indigo: #4f46e5;
+    --color-brand-active: #4338ca;
+    --color-brand-teal: #007580;
+
+    /* Link and interactive text. Separate from --color-brand-indigo because the
+     dark theme needs a lighter hue for text than for borders and fills. */
+    --color-link: #4f46e5;
+
+    --color-input-bg: #f0eded;
+
+    --color-btn-cancel-bg: #eae7e7;
+    --color-btn-cancel-text: #454654;
+    --color-btn-cancel-hover: #ddd;
+    --color-btn-secondary-hover: #f8fafc;
+
+    /* Solid button surfaces. The foreground token travels with the background so
+     a theme can flip the text colour without touching the rule. */
+    --color-btn-primary-bg: #000261;
+    --color-btn-primary-hover: #4f46e5;
+    --color-btn-primary-text: #ffffff;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+    --color-on-danger: #ffffff;
+
+    /* A church's colours. The solid button is their primary colour; the outline
+     only shows when that colour is too close to the page to see. */
+    --color-btn-primary-border: transparent;
+    --color-accent: #007580;
+    --color-on-accent: #ffffff;
+    --color-accent-border: transparent;
+
+    /* Text over a cover photo sits on a dark scrim in both themes. */
+    --color-hero-scrim: rgba(0, 0, 0, 0.6);
+    --color-on-hero: #ffffff;
+
+    --color-user-bg: #e2e8f0;
+
+    /* The scrim behind a modal, an offcanvas panel or the off-canvas sidebar.
+     One token so every dimmed surface on a page agrees. */
+    --color-backdrop: rgba(15, 15, 26, 0.5);
+
+    --color-shadow: rgba(0, 2, 97, 0.05);
+    --color-shadow-md: rgba(0, 2, 97, 0.1);
+    --color-shadow-lg: rgba(0, 2, 97, 0.15);
+    --color-alert-shadow: rgba(0, 0, 0, 0.15);
+
+    --color-focus-ring: rgba(79, 70, 229, 0.2);
+
+    /* Standalone pages (login, errors, confirmations): two blurred blobs in
+     opposite corners, behind a centred card. */
+    --color-standalone-blob1: rgba(0, 163, 178, 0.05);
+    --color-standalone-blob2: rgba(0, 2, 97, 0.05);
+    --color-confirm-icon-bg: #fef3c7;
+    --color-confirm-icon: #b45309;
+
+    /* status badges */
+    --color-badge-mint-bg: #d1fae5;
+    --color-badge-mint-text: #065f46;
+    --color-badge-amber-bg: #fef3c7;
+    --color-badge-amber-text: #92400e;
+    --color-badge-slate-bg: #e2e8f0;
+    --color-badge-slate-text: #475569;
+    --color-badge-red-bg: #fee2e2;
+    --color-badge-red-text: #991b1b;
+    --color-badge-indigo-bg: #e0e7ff;
+    --color-badge-indigo-text: #3730a3;
+
+    --color-error-bg: #fef2f2;
+    --color-error-border: #fecaca;
+    --color-error-text: #c81e1e;
+    --color-error-text-dark: #991b1b;
+
+    --color-info-bg: #eff6ff;
+    --color-info-text: #1e40af;
+    --color-info-border: #bfdbfe;
+
+    --color-success-bg: #d1fae5;
+    --color-success-text: #065f46;
+    --color-success-border: #a7f3d0;
+    --color-success-icon: #059669;
+
+    --color-bar-bg: #e2e8f0;
+
+    /* The system font stack. No webfont, ever. */
+    --font-sans: Arial, Helvetica, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-heading: Arial, Helvetica, sans-serif;
+
+    /* spacing & radii */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --radius: 4px;
+    --radius-card: 8px;
+    --radius-badge: 2px;
+    --radius-chip: 12px;
+    --radius-btn: 4px;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-bg: #111118;
+    --color-surface: #16161f;
+    --color-surface-glass: rgba(28, 28, 39, 0.9);
+    --color-surface-hover: rgba(99, 102, 241, 0.08);
+    --color-surface-active: rgba(99, 102, 241, 0.12);
+    --color-surface-subtle: rgba(34, 34, 46, 0.5);
+    --color-card: rgba(28, 28, 39, 0.85);
+    --color-card-border: rgba(45, 45, 61, 0.5);
+    --color-card-opaque: #1c1c27;
+
+    --color-border: #2d2d3d;
+    --color-border-subtle: #22222e;
+    --color-border-input: #2d2d3d;
+
+    --color-text: #e2e4ea;
+    --color-text-heading: #e2e4ea;
+    --color-text-secondary: #a0a3b5;
+    --color-text-muted: #8b90a8;
+    --color-text-faint: #8288a8;
+    --color-text-placeholder: #8b90a8;
+
+    --color-brand: #8b8eff;
+    --color-brand-dark: #a5a3f0;
+    --color-brand-indigo: #6c63ff;
+    --color-brand-active: #6c63ff;
+    --color-brand-teal: #00c4d6;
+
+    /* On a dark ground #6c63ff is 4.36:1 as text — fine as a border or a fill,
+     short of AA as a link. Text uses the lighter brand hue instead. */
+    --color-link: #8b8eff;
+
+    --color-input-bg: #22222e;
+
+    --color-btn-cancel-bg: #2d2d3d;
+    --color-btn-cancel-text: #a0a3b5;
+    --color-btn-cancel-hover: #383850;
+    --color-btn-secondary-hover: #1c1c27;
+
+    --color-btn-primary-bg: #5b52e8;
+    --color-btn-primary-hover: #4f46e5;
+    --color-btn-primary-text: #ffffff;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+    --color-on-danger: #ffffff;
+
+    --color-btn-primary-border: transparent;
+    --color-accent: #00c4d6;
+    --color-on-accent: #000000;
+    --color-accent-border: transparent;
+
+    --color-hero-scrim: rgba(0, 0, 0, 0.6);
+    --color-on-hero: #ffffff;
+
+    --color-user-bg: #2d2d3d;
+
+    --color-backdrop: rgba(0, 0, 0, 0.6);
+
+    --color-shadow: rgba(0, 0, 0, 0.2);
+    --color-shadow-md: rgba(0, 0, 0, 0.3);
+    --color-shadow-lg: rgba(0, 0, 0, 0.4);
+    --color-alert-shadow: rgba(0, 0, 0, 0.4);
+
+    --color-focus-ring: rgba(108, 99, 255, 0.3);
+
+    --color-standalone-blob1: rgba(0, 196, 214, 0.05);
+    --color-standalone-blob2: rgba(139, 142, 255, 0.05);
+    --color-confirm-icon-bg: rgba(217, 119, 6, 0.15);
+    --color-confirm-icon: #fbbf24;
+
+    --color-badge-mint-bg: rgba(6, 95, 70, 0.2);
+    --color-badge-mint-text: #6ee7b7;
+    --color-badge-amber-bg: rgba(146, 64, 14, 0.2);
+    --color-badge-amber-text: #fcd34d;
+    --color-badge-slate-bg: rgba(71, 85, 105, 0.2);
+    --color-badge-slate-text: #94a3b8;
+    --color-badge-red-bg: rgba(153, 27, 27, 0.2);
+    --color-badge-red-text: #fca5a5;
+    --color-badge-indigo-bg: rgba(55, 48, 163, 0.3);
+    --color-badge-indigo-text: #a5b4fc;
+
+    --color-error-bg: rgba(220, 38, 38, 0.1);
+    --color-error-border: rgba(220, 38, 38, 0.25);
+    --color-error-text: #f87171;
+    --color-error-text-dark: #fca5a5;
+
+    --color-info-bg: rgba(30, 64, 175, 0.1);
+    --color-info-text: #93c5fd;
+    --color-info-border: rgba(30, 64, 175, 0.25);
+
+    --color-success-bg: rgba(5, 150, 105, 0.15);
+    --color-success-text: #6ee7b7;
+    --color-success-border: rgba(5, 150, 105, 0.3);
+    --color-success-icon: #34d399;
+
+    --color-bar-bg: #2d2d3d;
+}

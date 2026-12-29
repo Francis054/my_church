@@ -1,0 +1,1244 @@
+/* The Crystalline design system, trimmed to what this app uses.
+ *
+ * Glass cards over soft tinted shadows, heavy headings with tight tracking
+ * beside small uppercase labels with wide tracking, a 256px sidebar under a
+ * 64px glass topbar, and a dark theme driven by [data-theme="dark"].
+ *
+ * Every colour is a var(--color-*) from tokens.css. The one exception is the
+ * select chevron: a data: URI cannot read a custom property.
+ * App-specific rules live in extensions.css, not here.
+ */
+
+/* --- 1. Reset & base --- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scrollbar-gutter: stable;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+a {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--color-brand-dark);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-heading);
+    color: var(--color-text-heading);
+    line-height: 1.25;
+}
+
+p {
+    margin: 0 0 var(--space-2);
+}
+
+img,
+svg {
+    vertical-align: middle;
+}
+
+img {
+    max-width: 100%;
+}
+
+label {
+    cursor: pointer;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* display:flex in a component rule would otherwise beat the hidden attribute */
+[hidden] {
+    display: none !important;
+}
+
+/* Keyboard focus on anything that is not a form field: the same indigo as the
+   field ring, drawn as an outline so it shows on any surface. */
+:focus-visible {
+    outline: 2px solid var(--color-brand-indigo);
+    outline-offset: 2px;
+}
+
+/* --- 2. App shell --- */
+
+/* "Skip to content": hidden until a keyboard user tabs onto it. Clipped rather
+   than display:none, which would take it out of the tab order too. */
+.skip-link {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 10000;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-btn-primary-bg);
+    color: var(--color-btn-primary-text);
+    border-radius: var(--radius-btn);
+    font-weight: 700;
+}
+
+.skip-link:hover {
+    color: var(--color-btn-primary-text);
+}
+
+.skip-link:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.main-content:focus {
+    outline: none;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 256px;
+    min-width: 256px;
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 100;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    min-width: 0;
+}
+
+.sidebar-brand-text {
+    min-width: 0;
+}
+
+.sidebar-brand-text h2 {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--color-brand-dark);
+    line-height: 1.25;
+    letter-spacing: -0.45px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-brand-text span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-nav {
+    flex: 1;
+    /* the sidebar is fixed, so a long nav needs its own scroll */
+    overflow-y: auto;
+    padding: 0 0 var(--space-5) 0;
+}
+
+.sidebar-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sidebar-nav-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 2.2px;
+    padding: var(--space-5) var(--space-5) var(--space-3);
+}
+
+.sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-right: 4px solid transparent;
+}
+
+.sidebar-nav-item:hover {
+    background-color: var(--color-surface-active);
+    color: var(--color-brand-dark);
+}
+
+.sidebar-nav-item.active {
+    background-color: var(--color-surface-active);
+    color: var(--color-brand-dark);
+    font-weight: 600;
+    border-right-color: var(--color-brand-active);
+}
+
+.sidebar-nav-item:focus-visible {
+    outline-offset: -2px;
+}
+
+.sidebar-nav-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 256px;
+    right: 0;
+    height: 64px;
+    background: var(--color-surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 40px;
+    z-index: 90;
+    box-shadow: 0 1px 2px var(--color-shadow);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.topbar-user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.topbar-user-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.topbar-user-name small {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--color-text-muted);
+    text-transform: capitalize;
+}
+
+.main-content {
+    flex: 1;
+    margin-left: 256px;
+    padding-top: 64px;
+    min-height: 100vh;
+    min-width: 0;
+}
+
+.main-content-inner {
+    padding: 40px;
+    max-width: 1280px;
+}
+
+/* --- 3. Standalone layout (sign in, register, errors) --- */
+
+/* Pages outside the shell: a centred glass card over two blurred blobs in
+   opposite corners. It shares nothing with the shell on purpose. */
+.standalone-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    position: relative;
+    overflow: hidden;
+}
+
+.standalone-layout::before,
+.standalone-layout::after {
+    content: '';
+    position: absolute;
+    width: 384px;
+    height: 384px;
+    border-radius: 50%;
+    filter: blur(64px);
+    pointer-events: none;
+}
+
+.standalone-layout::before {
+    top: -128px;
+    right: -128px;
+    background: var(--color-standalone-blob1);
+}
+
+.standalone-layout::after {
+    bottom: -128px;
+    left: -128px;
+    background: var(--color-standalone-blob2);
+}
+
+.standalone-card {
+    width: 100%;
+    max-width: 480px;
+    z-index: 1;
+}
+
+.standalone-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-chip);
+    background: var(--color-confirm-icon-bg);
+    color: var(--color-confirm-icon);
+    margin-bottom: var(--space-4);
+}
+
+.standalone-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+/* --- 4. Page header & eyebrows --- */
+.page-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.page-header-content {
+    flex: 1 1 0;
+    min-width: 200px;
+}
+
+.eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-brand-teal);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: var(--space-1);
+}
+
+.page-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--color-brand);
+    letter-spacing: -0.75px;
+    line-height: 1.2;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* --- 5. Cards (glass) --- */
+.card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: var(--color-card);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 25px 50px -12px var(--color-shadow);
+}
+
+/* Both arms: Safari had only the -webkit- form for years, and a one-armed test
+   would put an opaque fill under a blur that works. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card {
+        background: var(--color-card-opaque);
+    }
+
+    .topbar {
+        background: var(--color-surface);
+    }
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 20px var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-heading);
+    letter-spacing: -0.45px;
+    margin: 0;
+}
+
+.card-subtitle {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+.card-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.card-body {
+    padding: var(--space-5);
+    flex: 1;
+}
+
+.card-footer {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-subtle);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+
+/* --- 6. Buttons --- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    font-family: inherit;
+    text-align: center;
+    background: var(--color-btn-cancel-bg);
+    color: var(--color-btn-cancel-text);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    background: var(--color-btn-cancel-hover);
+    color: var(--color-btn-cancel-text);
+}
+
+.btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-primary {
+    background-color: var(--color-btn-primary-bg);
+    border-color: var(--color-btn-primary-border);
+    color: var(--color-btn-primary-text);
+    font-weight: 700;
+    box-shadow:
+        0 10px 15px -3px var(--color-shadow-md),
+        0 4px 6px -4px var(--color-shadow-md);
+}
+
+.btn-primary:hover {
+    background-color: var(--color-btn-primary-hover);
+    color: var(--color-btn-primary-text);
+    box-shadow:
+        0 20px 25px -5px var(--color-shadow-lg),
+        0 8px 10px -6px var(--color-shadow-lg);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--color-brand-dark);
+    border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-btn-secondary-hover);
+    border-color: var(--color-text-faint);
+    color: var(--color-brand-dark);
+}
+
+.btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-danger);
+}
+
+.btn-danger:hover {
+    background-color: var(--color-danger-hover);
+    color: var(--color-on-danger);
+}
+
+.btn-sm {
+    padding: 6px var(--space-3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.btn-sm svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Ghost icon button: no chrome until hover. */
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-action:hover {
+    background: var(--color-surface-active);
+    color: var(--color-brand-dark);
+}
+
+.btn-action svg {
+    width: 20px;
+    height: 20px;
+}
+
+.btn-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+}
+
+.btn:disabled,
+.btn-action:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* --- 7. Badges --- */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-badge);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    background: var(--color-badge-slate-bg);
+    color: var(--color-badge-slate-text);
+}
+
+.badge-mint {
+    background: var(--color-badge-mint-bg);
+    color: var(--color-badge-mint-text);
+}
+
+.badge-amber {
+    background: var(--color-badge-amber-bg);
+    color: var(--color-badge-amber-text);
+}
+
+.badge-red {
+    background: var(--color-badge-red-bg);
+    color: var(--color-badge-red-text);
+}
+
+.badge-indigo {
+    background: var(--color-badge-indigo-bg);
+    color: var(--color-badge-indigo-text);
+}
+
+/* --- 8. Tables --- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead {
+    background: var(--color-surface-subtle);
+}
+
+.table th {
+    padding: var(--space-3) var(--space-5);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: var(--space-4) var(--space-5);
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    border-top: 1px solid var(--color-border-subtle);
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.table tbody tr:hover {
+    background: var(--color-surface-hover);
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* --- 9. Forms --- */
+.form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 2.2px;
+    margin-bottom: var(--space-2);
+}
+
+.form-control,
+.form-select {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--color-input-bg);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--color-text);
+    outline: none;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+    appearance: none;
+}
+
+textarea.form-control {
+    min-height: 96px;
+    resize: vertical;
+}
+
+/* The one focus ring of the system. */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-brand-indigo);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.form-control::placeholder {
+    color: var(--color-text-placeholder);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-select {
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1.5 2l4.5 4.5L10.5 2'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 11px 9px;
+    cursor: pointer;
+}
+
+[data-theme='dark'] .form-select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23a3a8c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M1.5 2l4.5 4.5L10.5 2'/></svg>");
+}
+
+select.form-select option {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+}
+
+.form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: 14px;
+}
+
+.form-check-input {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--color-brand-indigo);
+    flex-shrink: 0;
+}
+
+.form-check-label {
+    color: var(--color-text-secondary);
+}
+
+.form-check-description {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.form-switch .form-check-input {
+    width: 32px;
+    height: 18px;
+    appearance: none;
+    background: var(--color-text-faint);
+    border-radius: 9px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.form-switch .form-check-input::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-card-opaque);
+    transition: left 0.15s ease;
+}
+
+.form-switch .form-check-input:checked {
+    background: var(--color-brand-indigo);
+}
+
+.form-switch .form-check-input:checked::after {
+    left: 16px;
+}
+
+.form-text {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-top: 6px;
+}
+
+.input-icon {
+    position: relative;
+}
+
+.input-icon .form-control {
+    padding-left: 38px;
+}
+
+.input-icon-addon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-faint);
+    pointer-events: none;
+    display: flex;
+}
+
+.input-icon-addon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Pill radio group for a small set of choices. */
+.form-selectgroup {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.form-selectgroup-item {
+    position: relative;
+}
+
+.form-selectgroup-input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.form-selectgroup-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    transition: all 0.15s ease;
+    background: var(--color-surface-subtle);
+}
+
+.form-selectgroup-input:checked + .form-selectgroup-label {
+    border-color: var(--color-brand-indigo);
+    color: var(--color-link);
+    background: var(--color-surface-active);
+}
+
+.form-selectgroup-input:focus-visible + .form-selectgroup-label {
+    outline: 2px solid var(--color-brand-indigo);
+    outline-offset: 2px;
+}
+
+.invalid-feedback {
+    display: block;
+    color: var(--color-error-text);
+    font-size: 12px;
+    font-weight: 600;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-error-bg);
+    border: 1px solid var(--color-error-border);
+    border-radius: var(--radius);
+    margin: var(--space-2) 0 0;
+}
+
+.is-invalid {
+    border-color: var(--color-error-border);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+}
+
+/* --- 10. Alerts & toasts --- */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-card);
+    font-size: 14px;
+    margin-bottom: var(--space-4);
+    background: var(--color-info-bg);
+    color: var(--color-info-text);
+    border: 1px solid var(--color-info-border);
+}
+
+.alert p {
+    margin: 0;
+}
+
+.alert svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+}
+
+.alert-success {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+    border-color: var(--color-success-border);
+}
+
+.alert-success svg {
+    color: var(--color-success-icon);
+}
+
+.alert-danger {
+    background: var(--color-error-bg);
+    color: var(--color-error-text-dark);
+    border-color: var(--color-error-border);
+}
+
+/* One fixed column, so several toasts stack instead of overlapping. */
+.toast-stack {
+    position: fixed;
+    top: 80px;
+    right: var(--space-6);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-3);
+    max-width: min(400px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+/* The slide in and out is the whole life of a toast: 5 seconds. */
+.alert-toast {
+    margin: 0;
+    transform: translateX(120%);
+    opacity: 0;
+    background-color: var(--color-card-opaque);
+    box-shadow: 0 10px 30px var(--color-alert-shadow);
+    animation: slideInRight 5s forwards;
+}
+
+/* Dark alert tints are see-through, so a toast lays its tint, as a flat image,
+   over an opaque surface. */
+.alert-toast.alert-success {
+    background-image: linear-gradient(var(--color-success-bg), var(--color-success-bg));
+}
+
+.alert-toast.alert-danger {
+    background-image: linear-gradient(var(--color-error-bg), var(--color-error-bg));
+}
+
+@keyframes slideInRight {
+    0% {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+    10% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    80% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+}
+
+/* A toast dismisses itself with its animation, so reduced motion keeps the
+   timing and drops the slide. Everything else stops moving. */
+@media (prefers-reduced-motion: reduce) {
+    .alert-toast {
+        animation-name: fadeInOut;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .spinner-border {
+        animation-duration: 2s;
+    }
+}
+
+@keyframes fadeInOut {
+    0%,
+    100% {
+        transform: none;
+        opacity: 0;
+    }
+    10%,
+    80% {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* --- 11. Small components --- */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-chip);
+    border: 1px solid var(--color-border);
+    background: var(--color-user-bg);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-brand-dark);
+    overflow: hidden;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+.spinner-border {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-border 0.75s linear infinite;
+}
+
+@keyframes spinner-border {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.datagrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin: 0;
+}
+
+.datagrid-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: var(--space-1);
+}
+
+.datagrid-content {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.empty {
+    text-align: center;
+    padding: 48px var(--space-5);
+    color: var(--color-text-faint);
+    font-size: 14px;
+}
+
+.empty-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-1);
+}
+
+.empty-subtitle {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-4);
+}
+
+/* Dashed border: a provisional affordance, here a file drop target. */
+.dropzone {
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-subtle);
+    transition: border-color 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzone.is-over {
+    border-color: var(--color-brand-indigo);
+}
+
+/* --- 12. Theme toggle --- */
+.theme-toggle {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    transition: all 0.15s ease;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+    background: var(--color-surface-active);
+    color: var(--color-brand-dark);
+}
+
+.theme-toggle svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Both icons stay in the page and CSS picks one, so nothing flashes on load. */
+.theme-toggle .icon-sun,
+[data-theme='dark'] .theme-toggle .icon-moon {
+    display: none;
+}
+
+[data-theme='dark'] .theme-toggle .icon-sun {
+    display: block;
+}
+
+/* --- 13. Responsive --- */
+.sidebar-toggle {
+    display: none;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.sidebar-toggle:hover {
+    background: var(--color-surface-active);
+    color: var(--color-brand-dark);
+}
+
+.sidebar-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--color-backdrop);
+    z-index: 1040;
+}
+
+@media (max-width: 1024px) {
+    /* The sidebar is the only navigation, so it slides off canvas instead of
+       going away. It is never a strip of icons. */
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        z-index: 1045;
+    }
+
+    .sidebar-open .sidebar {
+        transform: translateX(0);
+        box-shadow: 0 25px 50px -12px var(--color-shadow-lg);
+    }
+
+    .sidebar-open .sidebar-backdrop {
+        display: block;
+    }
+
+    .sidebar-toggle {
+        display: flex;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .topbar {
+        left: 0;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content-inner {
+        padding: var(--space-5) var(--space-4);
+    }
+
+    .topbar {
+        padding: 0 var(--space-4);
+    }
+
+    .page-title {
+        font-size: 26px;
+    }
+}
+
+/* --- 14. Print --- */
+/* Without these resets every printed page keeps the 256px gutter and the 64px
+   gap of the fixed shell. */
+@media print {
+    .sidebar,
+    .topbar {
+        display: none !important;
+    }
+
+    .app-shell {
+        display: block;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding-top: 0;
+    }
+
+    .main-content-inner {
+        padding: 0;
+        max-width: none;
+    }
+
+    .card {
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--color-card-opaque);
+        border-color: var(--color-border);
+        break-inside: avoid;
+    }
+
+    /* tinted badges and alerts carry meaning; keep their fill */
+    .badge,
+    .alert {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
