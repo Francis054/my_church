@@ -6,13 +6,21 @@
 }
 
 .stat-tile {
+    container-type: inline-size;
     gap: var(--space-1);
     padding: var(--space-5);
 }
 
+@media (max-width: 480px) {
+    .stat-tile {
+        padding: var(--space-4);
+    }
+}
+
 .stat-value {
     font-family: var(--font-heading);
-    font-size: clamp(20px, 5.5vw, 28px);
+    /* Sized from the tile, so GH₵128,950.00 stays on one line on a phone. */
+    font-size: clamp(16px, 14cqi, 28px);
     font-weight: 900;
     letter-spacing: -0.75px;
     line-height: 1.2;
