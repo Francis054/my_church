@@ -9,19 +9,33 @@ use App\Http\Controllers\API\TitheAPIController;
 use App\Http\Controllers\API\UserAPIController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('login', [AuthAPIController::class, 'login']);
+Route::post('register', [AuthAPIController::class, 'register'])->middleware('throttle:register');
+Route::post('login', [AuthAPIController::class, 'login'])->middleware('throttle:login');
 
-Route::group(['middleware' => 'api', 'prefix' => 'auth'], function () {
-    Route::post('refresh', [AuthAPIController::class, 'refresh']);
-    Route::post('logout', [AuthAPIController::class, 'logout']);
-});
+Route::middleware('auth:sanctum')->group(function () {
+    Route::prefix('auth')->group(function () {
+        Route::get('me', [AuthAPIController::class, 'me']);
+        Route::put('password', [AuthAPIController::class, 'updatePassword'])->middleware('throttle:10,1');
+        Route::post('logout', [AuthAPIController::class, 'logout']);
+    });
 
-Route::group([], function () {
-    Route::resource('users', UserAPIController::class);
-    Route::resource('churches', ChurchAPIController::class);
-    Route::resource('members', MemberAPIController::class);
-    Route::resource('dues', DuesAPIController::class);
-    Route::resource('dues_payments', DuesPaymentAPIController::class);
-    Route::resource('tithes', TitheAPIController::class);
+    // Everyone on the staff can look things up.
+    Route::get('church', [ChurchAPIController::class, 'show']);
+    Route::apiResource('members', MemberAPIController::class)->only(['index', 'show']);
 
+    Route::middleware('role:secretary')->group(function () {
+        Route::apiResource('members', MemberAPIController::class)->only(['store', 'update', 'destroy']);
+    });
+
+    // Who gave what is private, so only the treasurer and admins see it.
+    Route::middleware('role:treasurer')->group(function () {
+        Route::apiResource('dues', DuesAPIController::class);
+        Route::apiResource('dues_payments', DuesPaymentAPIController::class);
+        Route::apiResource('tithes', TitheAPIController::class);
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::put('church', [ChurchAPIController::class, 'update']);
+        Route::apiResource('users', UserAPIController::class);
+    });
 });

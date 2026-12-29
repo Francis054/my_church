@@ -14,7 +14,11 @@ use App\Repositories\DuesRepository;
 use App\Repositories\MemberRepository;
 use App\Repositories\TitheRepository;
 use App\Repositories\UserRepository;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Slow password guessing against one account, and from one address.
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by(Str::lower($request->string('email')).'|'.$request->ip()),
+            Limit::perMinute(30)->by($request->ip()),
+        ]);
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
     }
 }

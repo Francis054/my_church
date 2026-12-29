@@ -6,120 +6,38 @@ use App\Enum\APIActions;
 use App\Http\Controllers\AppBaseController;
 use App\Http\Resources\ChurchResource;
 use App\Interfaces\ChurchInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
+/** The signed-in person's own church. New churches are made by registering. */
 class ChurchAPIController extends AppBaseController
 {
-    private ChurchInterface $church_interface;
+    public function __construct(private ChurchInterface $church_interface) {}
 
-    public function __construct(ChurchInterface $church_interface)
+    public static function rules(string $prefix = ''): array
     {
-        $this->church_interface = $church_interface;
+        return [
+            $prefix.'name' => 'required|string|min:3|max:120',
+            $prefix.'head_pastor' => 'required|string|min:2|max:90',
+            $prefix.'phone_number' => 'required|digits:10',
+            $prefix.'email' => 'nullable|email|max:255',
+            $prefix.'location' => 'required|string|max:255',
+            $prefix.'address' => 'required|string|max:255',
+            $prefix.'mission_statement' => 'nullable|string|max:250',
+        ];
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function show(Request $request): JsonResponse
     {
-        try {
-            $response = $this->church_interface->all();
+        $church = $this->church_interface->find($request->user()->church_id);
 
-            return $this->successResponse(ChurchResource::collection($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new ChurchResource($church), APIActions::GET);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update(Request $request): JsonResponse
     {
+        $church = $this->church_interface->update($request->user()->church_id, $request->validate(self::rules()));
 
-        try {
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string|min:3|max:120',
-                'head_pastor' => 'required|string|min:3|max:45',
-                'phone_number' => 'required|string|min:10|max:10',
-                'email' => 'string',
-                'location' => 'required|string',
-                'address' => 'required|string',
-                'mission_statement' => 'string|min:3|max:250',
-                'logo' => 'string',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->church_interface->create($request->all());
-
-            return $this->successResponse(new ChurchResource($response), APIActions::CREATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        try {
-            $response = $this->church_interface->find($id);
-
-            return $this->successResponse(new ChurchResource($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        try {
-            $church = $this->church_interface->find($id);
-            if (empty($church)) {
-                return $this->errorResponse('Church not found', APIActions::VALIDATION);
-            }
-
-            $validator = Validator::make($request->all(), [
-                'name' => 'required|string',
-                'head_pastor' => 'required|string',
-                'phone_number' => 'required|string',
-                'email' => 'string',
-                'location' => 'required|string',
-                'address' => 'required|string',
-                'mission_statement' => 'string',
-                'logo' => 'string',
-            ]);
-
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->church_interface->update($id, $request->all());
-
-            return $this->successResponse(new ChurchResource($response), APIActions::UPDATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        try {
-            $response = $this->church_interface->delete($id);
-
-            return $this->successResponse(new ChurchResource($response), APIActions::DELETED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new ChurchResource($church), APIActions::UPDATED);
     }
 }
