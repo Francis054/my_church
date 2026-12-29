@@ -154,9 +154,9 @@ onMounted(staff.load);
                     label="First password"
                     type="password"
                     autocomplete="new-password"
-                    hint="At least 8 characters. They can change it after signing in."
+                    hint="At least 10 characters. They can change it after signing in."
                     required
-                    minlength="8"
+                    minlength="10"
                     :error="form.errors.password"
                 />
             </div>

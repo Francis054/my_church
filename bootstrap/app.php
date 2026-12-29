@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SecurityLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The website signs in with a session cookie; other clients use a token.
         $middleware->statefulApi();
         $middleware->append(SecurityHeaders::class);
+        $middleware->appendToGroup('api', SecurityLog::class);
         $middleware->alias(['role' => EnsureUserHasRole::class]);
         $middleware->redirectGuestsTo('/login');
     })

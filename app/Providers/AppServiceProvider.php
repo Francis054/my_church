@@ -21,8 +21,10 @@ use App\Repositories\UserRepository;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -46,9 +48,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Ids are whole numbers. Anything else is a 404, not a server error.
+        Route::patterns(array_fill_keys(
+            ['announcement', 'due', 'dues_payment', 'event', 'member', 'tithe', 'user'], '[0-9]{1,18}',
+        ));
+
+        // bcrypt ignores everything after 72 characters. On a live site, passwords
+        // known from other sites' leaks are refused as well (haveibeenpwned.com is
+        // sent only the first 5 characters of the password's hash).
+        Password::defaults(function () {
+            $rule = Password::min(10)->max(72);
+
+            return $this->app->isProduction() ? $rule->uncompromised() : $rule;
+        });
+
         // Slow password guessing against one account, and from one address.
         RateLimiter::for('login', fn (Request $request) => [
-            Limit::perMinute(5)->by(Str::lower($request->string('email')).'|'.$request->ip()),
+            Limit::perMinute(5)->by(Str::lower(is_string($request->input('email')) ? $request->input('email') : '').'|'.$request->ip()),
             Limit::perMinute(30)->by($request->ip()),
         ]);
         RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));

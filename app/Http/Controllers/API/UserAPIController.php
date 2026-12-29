@@ -62,7 +62,7 @@ class UserAPIController extends AppBaseController
             'phone_number' => ['required', 'digits:10', Rule::unique('users')->ignore($id)],
             'role' => ['required', Rule::enum(Role::class)],
             // Staff change their own password; an admin only sets the first one.
-            ...($id ? [] : ['password' => ['required', Password::min(8)]]),
+            ...($id ? [] : ['password' => ['required', Password::defaults()]]),
         ];
     }
 }

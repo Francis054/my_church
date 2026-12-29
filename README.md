@@ -82,6 +82,11 @@ All screenshots show the invented demo church from the seeder.
   cannot use and guards the routes, but only for convenience.
 - The CSV download puts a quote in front of cells that start with `=`, `+`, `-`
   or `@`, so a spreadsheet does not run them as formulas.
+- Every change and every refused request is written to `storage/logs/security-*.log`
+  with the time, person, church and address, never a password. Logs are kept for
+  90 days.
+- Passwords need 10 characters. On a live site, passwords known from leaks are
+  refused too.
 - Money is sent as text like `"12.50"` and added up in whole pesewas, never as
   decimal numbers.
 
@@ -125,6 +130,16 @@ events and an announcement. Its website is at `/c/grace-chapel-demo`.
 | `secretary@example.com` | `password` | Secretary |
 
 The seeder refuses to run in production, because these passwords are public.
+
+## Putting it online
+
+- Set `APP_ENV=production`, `APP_DEBUG=false` and `SESSION_SECURE_COOKIE=true`,
+  and serve the site over https only.
+- Point the web server at the `public` folder, never at the project folder.
+- Put your address in `APP_URL` and `SANCTUM_STATEFUL_DOMAINS`.
+- Behind a proxy or load balancer, set Laravel's trusted proxies. Otherwise every
+  visitor seems to come from one address and shares one sign-in limit.
+- Give the app its own database user, not `root`, and back the database up.
 
 ## Tests and checks
 
@@ -188,6 +203,8 @@ resources/js/
 
 - Resetting a forgotten password by email, and checking that an email address is
   real. Today an admin has to delete and re-create a staff account.
+- A second step at sign in (such as a code from a phone).
+- Alerts. The security log is written, but nobody is told when something looks wrong.
 - Automated frontend tests. The pages were checked by hand and with browser
   scripts, but none of those scripts are in the repository.
 - Paging. Every list loads in full, which is fine for hundreds of rows and will

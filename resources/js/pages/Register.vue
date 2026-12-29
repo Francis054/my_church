@@ -184,9 +184,9 @@ async function submit() {
                     label="Password"
                     type="password"
                     autocomplete="new-password"
-                    hint="At least 8 characters"
+                    hint="At least 10 characters"
                     required
-                    minlength="8"
+                    minlength="10"
                     :error="form.errors.password"
                 />
                 <FormField
@@ -195,7 +195,7 @@ async function submit() {
                     type="password"
                     autocomplete="new-password"
                     required
-                    minlength="8"
+                    minlength="10"
                 />
             </div>
             <div class="form-actions">

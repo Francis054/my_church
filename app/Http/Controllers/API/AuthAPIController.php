@@ -12,8 +12,10 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -33,7 +35,7 @@ class AuthAPIController extends AppBaseController
             'last_name' => 'required|string|min:2|max:45',
             'email' => 'required|email|max:255|unique:users',
             'phone_number' => 'required|digits:10|unique:users',
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -55,12 +57,15 @@ class AuthAPIController extends AppBaseController
             'remember' => 'boolean',
         ]);
 
-        $guard = Auth::guard('web');
-        if (! $guard->validate(['email' => $credentials['email'], 'password' => $credentials['password']])) {
+        $user = User::where('email', $credentials['email'])->first();
+        // An unknown email is checked against a spare hash, so it takes as long as
+        // a wrong password and the timing does not reveal who has an account.
+        $hash = $user->password ?? Cache::rememberForever('spare-password-hash', fn () => Hash::make(Str::random(40)));
+        if (! Hash::check($credentials['password'], $hash) || ! $user) {
             throw ValidationException::withMessages(['email' => 'The email or password is not correct.']);
         }
 
-        return $this->signIn($request, $guard->getLastAttempted(), $request->boolean('remember'));
+        return $this->signIn($request, $user, $request->boolean('remember'));
     }
 
     public function me(Request $request): JsonResponse
@@ -72,7 +77,7 @@ class AuthAPIController extends AppBaseController
     {
         $data = $request->validate([
             'current_password' => 'required|string',
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $user = $request->user();
