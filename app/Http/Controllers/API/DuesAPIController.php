@@ -17,6 +17,7 @@ class DuesAPIController extends AppBaseController
     {
         $this->dues_interface = $dues_interface;
     }
+
     /**
      * Display a listing of the resource.
      */
@@ -24,29 +25,30 @@ class DuesAPIController extends AppBaseController
     {
         try {
             $response = $this->dues_interface->all();
+
             return $this->successResponse(DuesResource::collection($response), APIActions::GET);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
         }
     }
 
-
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
-          try {
+        try {
             $validator = Validator::make($request->all(), [
                 'amount' => 'required|decimal:2',
                 'year' => 'required|integer',
-                'status' => 'string'
+                'status' => 'string',
             ]);
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
             }
 
             $response = $this->dues_interface->create($request->all());
+
             return $this->successResponse(new DuesResource($response), APIActions::CREATED);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
@@ -56,17 +58,16 @@ class DuesAPIController extends AppBaseController
     /**
      * Display the specified resource.
      */
-     public function show(string $id)
+    public function show(string $id)
     {
-         try {
+        try {
             $response = $this->dues_interface->find($id);
+
             return $this->successResponse(new DuesResource($response), APIActions::GET);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
         }
     }
-
-
 
     /**
      * Update the specified resource in storage.
@@ -82,7 +83,7 @@ class DuesAPIController extends AppBaseController
             $validator = Validator::make($request->all(), [
                 'amount' => 'required|decimal:2',
                 'year' => 'required|integer',
-                'status' => 'string'
+                'status' => 'string',
             ]);
 
             if ($validator->fails()) {
@@ -90,10 +91,11 @@ class DuesAPIController extends AppBaseController
             }
 
             $response = $this->dues_interface->update($id, $request->all());
+
             return $this->successResponse(new DuesResource($response), APIActions::UPDATED);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        } 
+        }
     }
 
     /**
@@ -101,8 +103,9 @@ class DuesAPIController extends AppBaseController
      */
     public function destroy(string $id)
     {
-         try {
+        try {
             $response = $this->dues_interface->delete($id);
+
             return $this->successResponse(new DuesResource($response), APIActions::DELETED);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);

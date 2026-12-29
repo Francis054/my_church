@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class TitheRepository implements TitheInterface
 {
-     private Tithe $tithe;
+    private Tithe $tithe;
+
     /**
      * Create a new class instance.
      */
@@ -17,9 +18,8 @@ class TitheRepository implements TitheInterface
         $this->tithe = $tithe;
     }
 
-
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function all(): Collection
     {
@@ -32,33 +32,34 @@ class TitheRepository implements TitheInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function create(array $data): Tithe
     {
         $tithe = $this->tithe->create($data);
+
         return $tithe;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function update(int $id, array $data): Tithe
     {
         $tithe = $this->find($id);
         $tithe->update($data);
+
         return $tithe;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function delete(int $id): Tithe
     {
         $tithe = $this->find($id);
         $tithe->delete();
+
         return $tithe;
     }
-
- 
 }

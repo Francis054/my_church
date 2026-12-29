@@ -15,14 +15,14 @@ class ChurchResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            "id"=> $this->id,
-            "name"=> $this->name,
-            "phone_number"=> $this->phone_number,
-            "location"=> $this->location,
-            "address"=> $this->address,
-            "email" => $this->email,
-            "mission_statement"=>$this->mission_statement,
-            "logo"=> $this->logo
+            'id' => $this->id,
+            'name' => $this->name,
+            'phone_number' => $this->phone_number,
+            'location' => $this->location,
+            'address' => $this->address,
+            'email' => $this->email,
+            'mission_statement' => $this->mission_statement,
+            'logo' => $this->logo,
 
         ];
     }

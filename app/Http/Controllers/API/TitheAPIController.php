@@ -43,7 +43,7 @@ class TitheAPIController extends AppBaseController
                 'user_id' => 'required|integer',
                 'member_id' => 'required|integer',
                 'amount_paid' => 'required|integer',
-                
+
             ]);
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
@@ -86,7 +86,7 @@ class TitheAPIController extends AppBaseController
                 'user_id' => 'required|integer',
                 'member_id' => 'required|integer',
                 'amount_paid' => 'required|integer',
-                
+
             ]);
 
             if ($validator->fails()) {

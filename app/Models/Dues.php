@@ -9,12 +9,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Dues extends Model
 {
     use HasFactory, SoftDeletes;
-    
-    public $table = "dues";
+
+    public $table = 'dues';
 
     protected $fillable = [
-        "amount",
-        "year",
-        "status",
+        'amount',
+        'year',
+        'status',
     ];
 }

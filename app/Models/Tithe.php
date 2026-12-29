@@ -16,6 +16,6 @@ class Tithe extends Model
         'user_id',
         'member_id',
         'amount_paid',
-        
+
     ];
 }

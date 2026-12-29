@@ -20,7 +20,7 @@ class DuesPaymentResource extends JsonResource
             'member_id' => $this->member_id,
             'amount_paid' => $this->amount_paid,
             'balance' => $this->balance,
-            
+
         ];
     }
 }

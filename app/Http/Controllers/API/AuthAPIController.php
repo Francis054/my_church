@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\AppBaseController;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
 class AuthAPIController extends AppBaseController
 {
-
     /**
      * Get a JWT via given credentials.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function login()
     {
@@ -23,8 +23,8 @@ class AuthAPIController extends AppBaseController
             Auth::factory()->setTTL(180);
         }
 
-        if (!$token = Auth::attempt($credentials)) {
-            return $this->errorResponse("Unauthorized Account", 401);
+        if (! $token = Auth::attempt($credentials)) {
+            return $this->errorResponse('Unauthorized Account', 401);
         }
 
         return $this->respondWithToken($token);
@@ -33,7 +33,7 @@ class AuthAPIController extends AppBaseController
     /**
      * Get the authenticated User.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getAuthUser()
     {
@@ -43,18 +43,19 @@ class AuthAPIController extends AppBaseController
     /**
      * Log the user out (Invalidate the token).
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function logout()
     {
         Auth::logout();
-        return $this->successResponse([], "Successfully logged out", 200);
+
+        return $this->successResponse([], 'Successfully logged out', 200);
     }
 
     /**
      * Refresh a token.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function refresh()
     {
@@ -64,15 +65,14 @@ class AuthAPIController extends AppBaseController
     /**
      * Get the token array structure.
      *
-     * @param  string $token
-     *
-     * @return \Illuminate\Http\JsonResponse
+     * @param  string  $token
+     * @return JsonResponse
      */
     protected function respondWithToken($token)
     {
         $user = Auth::user();
         if ($user->verified === 0) {
-            return $this->errorResponse("Account has not been verified", 402);
+            return $this->errorResponse('Account has not been verified', 402);
         }
 
         return response()->json([

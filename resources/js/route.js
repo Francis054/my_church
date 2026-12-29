@@ -1,8 +1,8 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHistory } from 'vue-router';
 
-import home_routes from "./routes/home_routes";
-import client_routes from "./routes/client_routes";
-import admin_routes from "./routes/admin_routes";
+import home_routes from './routes/home_routes';
+import client_routes from './routes/client_routes';
+import admin_routes from './routes/admin_routes';
 
 const router = createRouter({
     history: createWebHistory(),
@@ -11,9 +11,9 @@ const router = createRouter({
         ...client_routes,
         ...admin_routes,
         {
-            path: "/:catchAll(.*)",
-            name: "NotFound",
-            component: () => import("./pages/PageNotFound.vue"),
+            path: '/:catchAll(.*)',
+            name: 'NotFound',
+            component: () => import('./pages/PageNotFound.vue'),
         },
     ],
 });
