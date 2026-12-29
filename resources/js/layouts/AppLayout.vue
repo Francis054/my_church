@@ -55,7 +55,8 @@ watch(
 
 <template>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="app-shell" :class="{ 'sidebar-open': open }">
+    <!-- v-if: signing out empties the session a moment before the page changes -->
+    <div v-if="session.user" class="app-shell" :class="{ 'sidebar-open': open }">
         <aside id="app-sidebar" ref="sidebar" class="sidebar" :inert="offCanvas && !open">
             <div class="sidebar-brand">
                 <ChurchMark :church="session.church" />

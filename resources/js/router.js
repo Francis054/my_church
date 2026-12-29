@@ -1,11 +1,35 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { can, loadSession, session } from './lib/session';
 import { setBranding } from './lib/theme';
 
 const APP_NAME = 'My Church';
 
+// meta.guest: only for people who are not signed in.
+// meta.staff: needs a signed-in user. meta.ability: needs a role (lib/session.js).
+// meta.branded: the page sets a church's colours itself.
 const router = createRouter({
     history: createWebHistory(),
     routes: [
+        { path: '/', component: () => import('./pages/Landing.vue') },
+        { path: '/login', component: () => import('./pages/Login.vue'), meta: { title: 'Sign in', guest: true } },
+        {
+            path: '/register',
+            component: () => import('./pages/Register.vue'),
+            meta: { title: 'Register', guest: true },
+        },
+        {
+            path: '/app',
+            component: () => import('./layouts/AppLayout.vue'),
+            meta: { staff: true, branded: true },
+            children: [
+                { path: '', component: () => import('./pages/Overview.vue'), meta: { title: 'Overview' } },
+                {
+                    path: 'account/password',
+                    component: () => import('./pages/ChangePassword.vue'),
+                    meta: { title: 'Change password' },
+                },
+            ],
+        },
         {
             path: '/:path(.*)*',
             component: () => import('./pages/NotFound.vue'),
@@ -13,6 +37,15 @@ const router = createRouter({
         },
     ],
     scrollBehavior: (to, from, saved) => saved ?? { top: 0 },
+});
+
+// The server checks every request again; these guards only keep people away
+// from pages that would show them nothing but errors.
+router.beforeEach(async (to) => {
+    await loadSession();
+    if (to.meta.staff && !session.user) return { path: '/login', query: { next: to.fullPath } };
+    if (to.meta.guest && session.user) return '/app';
+    if (to.meta.ability && !can(to.meta.ability)) return '/app';
 });
 
 router.afterEach((to) => {
