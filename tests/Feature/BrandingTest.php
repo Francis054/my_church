@@ -47,6 +47,13 @@ class BrandingTest extends TestCase
         }
     }
 
+    public function test_a_wrong_social_link_gets_a_clear_message(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->putJson('/api/church/branding', [...self::BRANDING, 'social_links' => ['x' => 'x.com/grace']])
+            ->assertJsonPath('error', ['social_links.x' => ['Use a full web address that starts with https://']]);
+    }
+
     public function test_only_an_admin_changes_the_look(): void
     {
         $this->actingAs(User::factory()->role(Role::SECRETARY)->create());
