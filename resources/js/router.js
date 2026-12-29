@@ -24,6 +24,26 @@ const router = createRouter({
             children: [
                 { path: '', component: () => import('./pages/Overview.vue'), meta: { title: 'Overview' } },
                 {
+                    path: 'members',
+                    component: () => import('./pages/members/MemberList.vue'),
+                    meta: { title: 'Members' },
+                },
+                {
+                    path: 'members/new',
+                    component: () => import('./pages/members/MemberForm.vue'),
+                    meta: { title: 'Add a member', ability: 'records' },
+                },
+                {
+                    path: 'members/:id(\\d+)',
+                    component: () => import('./pages/members/MemberProfile.vue'),
+                    meta: { title: 'Member' },
+                },
+                {
+                    path: 'members/:id(\\d+)/edit',
+                    component: () => import('./pages/members/MemberForm.vue'),
+                    meta: { title: 'Edit member', ability: 'records' },
+                },
+                {
                     path: 'settings/branding',
                     component: () => import('./pages/settings/Branding.vue'),
                     meta: { title: 'Branding', ability: 'settings' },
