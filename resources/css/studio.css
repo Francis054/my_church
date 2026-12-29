@@ -1,0 +1,171 @@
+/* The branding studio: controls on the left, the live website on the right. */
+.studio {
+    display: grid;
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+}
+
+/* The preview stays in view while the controls scroll past. */
+.studio-preview {
+    position: sticky;
+    top: 88px;
+}
+
+.preview-switches {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.preview-switches .choice-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.preview-switches .form-label {
+    float: left;
+    margin: 0 var(--space-2) 0 0;
+    padding: 6px 0;
+    color: var(--color-text-faint);
+}
+
+.preview-frame {
+    height: calc(100vh - 290px);
+    min-height: 420px;
+    overflow: hidden auto;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--color-bar-bg);
+}
+
+.preview-page {
+    margin: 0 auto;
+}
+
+/* --- Image upload --- */
+.image-upload {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+}
+
+.image-upload-preview {
+    flex-shrink: 0;
+    border-radius: var(--radius);
+    object-fit: cover;
+}
+
+.image-upload-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+.image-upload-cover_image {
+    width: 128px;
+    height: 64px;
+}
+
+.image-upload-empty {
+    display: inline-flex;
+    color: var(--color-text-faint);
+}
+
+.image-upload-empty svg {
+    width: 32px;
+    height: 32px;
+}
+
+.image-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* The real file input is hidden inside its label, so the label shows the focus. */
+.btn:has(input:focus-visible) {
+    outline: 2px solid var(--color-brand-indigo);
+    outline-offset: 2px;
+}
+
+.btn.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* --- Colour field --- */
+.color-field {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.color-field-picker {
+    flex-shrink: 0;
+    width: 44px;
+    height: 43px;
+    padding: 2px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-input-bg);
+    cursor: pointer;
+}
+
+/* --- Service times --- */
+.service-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0 0 var(--space-4);
+    border: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.service-row-name {
+    grid-column: 1 / 3;
+    grid-row: 2;
+}
+
+.service-row .btn-action {
+    grid-row: 2;
+    margin-bottom: 4px;
+}
+
+/* --- Save bar --- */
+.save-bar {
+    position: sticky;
+    bottom: var(--space-4);
+    z-index: 10;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding: var(--space-3) var(--space-5);
+    background: var(--color-card-opaque);
+    border-color: var(--color-border);
+    box-shadow: 0 10px 30px -5px var(--color-shadow-lg);
+}
+
+.save-bar p {
+    flex: 1 1 200px;
+    margin: 0;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 1240px) {
+    .studio {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .studio-preview {
+        position: static;
+    }
+
+    .preview-frame {
+        height: 560px;
+    }
+}

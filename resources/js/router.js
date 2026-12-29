@@ -24,6 +24,21 @@ const router = createRouter({
             children: [
                 { path: '', component: () => import('./pages/Overview.vue'), meta: { title: 'Overview' } },
                 {
+                    path: 'settings/branding',
+                    component: () => import('./pages/settings/Branding.vue'),
+                    meta: { title: 'Branding', ability: 'settings' },
+                },
+                {
+                    path: 'settings/church',
+                    component: () => import('./pages/settings/ChurchDetails.vue'),
+                    meta: { title: 'Church details', ability: 'settings' },
+                },
+                {
+                    path: 'settings/staff',
+                    component: () => import('./pages/settings/Staff.vue'),
+                    meta: { title: 'Staff accounts', ability: 'settings' },
+                },
+                {
                     path: 'account/password',
                     component: () => import('./pages/ChangePassword.vue'),
                     meta: { title: 'Change password' },

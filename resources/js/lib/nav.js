@@ -5,4 +5,13 @@ export const NAV = [
         label: 'Church',
         items: [{ to: '/app', icon: 'dashboard', label: 'Overview' }],
     },
+    {
+        label: 'Settings',
+        ability: 'settings',
+        items: [
+            { to: '/app/settings/branding', icon: 'palette', label: 'Branding' },
+            { to: '/app/settings/church', icon: 'church', label: 'Church details' },
+            { to: '/app/settings/staff', icon: 'shield', label: 'Staff accounts' },
+        ],
+    },
 ];
