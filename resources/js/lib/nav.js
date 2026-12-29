@@ -6,6 +6,8 @@ export const NAV = [
         items: [
             { to: '/app', icon: 'dashboard', label: 'Overview' },
             { to: '/app/members', icon: 'users', label: 'Members' },
+            { to: '/app/events', icon: 'calendar', label: 'Events' },
+            { to: '/app/announcements', icon: 'speakerphone', label: 'Announcements' },
         ],
     },
     {

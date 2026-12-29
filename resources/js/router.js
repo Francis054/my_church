@@ -43,6 +43,12 @@ const router = createRouter({
                     component: () => import('./pages/members/MemberForm.vue'),
                     meta: { title: 'Edit member', ability: 'records' },
                 },
+                { path: 'events', component: () => import('./pages/Events.vue'), meta: { title: 'Events' } },
+                {
+                    path: 'announcements',
+                    component: () => import('./pages/Announcements.vue'),
+                    meta: { title: 'Announcements' },
+                },
                 {
                     path: 'tithes',
                     component: () => import('./pages/giving/Tithes.vue'),
