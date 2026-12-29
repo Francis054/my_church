@@ -222,6 +222,18 @@
         padding-top: 3px;
     }
 
+    /* the first column names the row, so it reads as the card's title */
+    .table-stack td:first-child {
+        justify-content: flex-start;
+        padding-bottom: var(--space-2);
+        font-size: 15px;
+        text-align: left;
+    }
+
+    .table-stack td:first-child::before {
+        content: none;
+    }
+
     .table-stack .table-actions {
         width: auto;
         justify-content: flex-end;
@@ -448,4 +460,43 @@
 
 .table td > .badge:first-child {
     margin-left: 0;
+}
+
+/* --- Toolbar above a list --- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.toolbar-grow {
+    flex: 1 1 260px;
+}
+
+.toolbar-select {
+    flex: 0 1 200px;
+}
+
+.toolbar-count {
+    margin: 0 0 0 auto;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+}
+
+.table-link {
+    font-weight: 700;
+}
+
+.capitalize {
+    text-transform: capitalize;
+}
+
+.datagrid dd a {
+    font-weight: 600;
 }

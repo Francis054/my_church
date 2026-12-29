@@ -3,7 +3,10 @@
 export const NAV = [
     {
         label: 'Church',
-        items: [{ to: '/app', icon: 'dashboard', label: 'Overview' }],
+        items: [
+            { to: '/app', icon: 'dashboard', label: 'Overview' },
+            { to: '/app/members', icon: 'users', label: 'Members' },
+        ],
     },
     {
         label: 'Settings',
