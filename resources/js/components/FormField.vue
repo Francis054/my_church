@@ -39,8 +39,17 @@ const describedBy = computed(() => {
         >
             <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
-        <component
-            :is="as"
+        <textarea
+            v-else-if="as === 'textarea'"
+            :id="id"
+            v-model="model"
+            class="form-control"
+            :class="{ 'is-invalid': error }"
+            :aria-invalid="error ? 'true' : undefined"
+            :aria-describedby="describedBy"
+            v-bind="$attrs"
+        ></textarea>
+        <input
             v-else
             :id="id"
             v-model="model"

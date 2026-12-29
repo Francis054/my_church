@@ -32,6 +32,7 @@ async function leave() {
             <Icon name="chevron-down" class="menu-caret" />
         </button>
         <div v-if="open" class="menu-list" @click="open = false">
+            <RouterLink class="menu-item" to="/app/account/password"><Icon name="key" /> Change password</RouterLink>
             <button type="button" class="menu-item" @click="leave"><Icon name="logout" /> Sign out</button>
         </div>
     </div>

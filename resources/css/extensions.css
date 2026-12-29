@@ -244,3 +244,172 @@
     color: var(--color-text-secondary);
     margin: var(--space-3) 0 0;
 }
+
+.standalone-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--color-brand);
+    letter-spacing: -0.75px;
+    margin: 0 0 var(--space-1);
+}
+
+.standalone-title:focus {
+    outline: none;
+}
+
+.standalone-lead {
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--space-5);
+}
+
+.stack-form .standalone-lead {
+    margin: 0;
+}
+
+.standalone-note {
+    z-index: 1;
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+.standalone-note a {
+    font-weight: 700;
+}
+
+.standalone-actions {
+    margin-top: var(--space-5);
+}
+
+.stack-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.stack-form .alert {
+    margin: 0;
+}
+
+.card-narrow {
+    max-width: 560px;
+}
+
+/* --- Buttons --- */
+.btn-lg {
+    padding: var(--space-3) var(--space-5);
+    font-size: 15px;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-grow {
+    flex: 1;
+}
+
+/* --- The product's own logo --- */
+.product-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    z-index: 1;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.45px;
+    color: var(--color-brand-dark);
+}
+
+.product-logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-card);
+    background: var(--color-btn-primary-bg);
+    color: var(--color-btn-primary-text);
+}
+
+.product-logo-mark svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* --- Steps of a longer form --- */
+.steps {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0 0 var(--space-5);
+    padding: 0 0 var(--space-4);
+    list-style: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+}
+
+.steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.steps-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    letter-spacing: 0;
+}
+
+.steps .active,
+.steps .done {
+    color: var(--color-brand-dark);
+}
+
+.steps .active .steps-number,
+.steps .done .steps-number {
+    background: var(--color-btn-primary-bg);
+    border-color: var(--color-btn-primary-border);
+    color: var(--color-btn-primary-text);
+}
+
+/* --- Colour swatches --- */
+.swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.swatch {
+    display: inline-flex;
+}
+
+.swatch-colors {
+    display: flex;
+    width: 44px;
+    height: 32px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    transition: all 0.15s ease;
+}
+
+.swatch-colors span {
+    flex: 1;
+}
+
+.swatch input:checked + .swatch-colors {
+    outline: 2px solid var(--color-brand-indigo);
+    outline-offset: 2px;
+}
+
+.swatch input:focus-visible + .swatch-colors {
+    box-shadow: 0 0 0 5px var(--color-focus-ring);
+}
