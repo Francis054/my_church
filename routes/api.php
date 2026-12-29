@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\API\AnnouncementAPIController;
 use App\Http\Controllers\API\AuthAPIController;
 use App\Http\Controllers\API\BrandingAPIController;
 use App\Http\Controllers\API\ChurchAPIController;
 use App\Http\Controllers\API\DuesAPIController;
 use App\Http\Controllers\API\DuesPaymentAPIController;
+use App\Http\Controllers\API\EventAPIController;
 use App\Http\Controllers\API\MemberAPIController;
 use App\Http\Controllers\API\PublicSiteAPIController;
 use App\Http\Controllers\API\SummaryAPIController;
@@ -29,9 +31,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('church', [ChurchAPIController::class, 'show']);
     Route::get('summary', SummaryAPIController::class);
     Route::apiResource('members', MemberAPIController::class)->only(['index', 'show']);
+    Route::apiResource('events', EventAPIController::class)->only(['index', 'show']);
+    Route::apiResource('announcements', AnnouncementAPIController::class)->only(['index', 'show']);
 
     Route::middleware('role:secretary')->group(function () {
         Route::apiResource('members', MemberAPIController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('events', EventAPIController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('announcements', AnnouncementAPIController::class)->only(['store', 'update', 'destroy']);
     });
 
     // Who gave what is private, so only the treasurer and admins see it.
