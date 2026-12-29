@@ -18,7 +18,7 @@ class DuesResource extends JsonResource
             'id' => $this->id,
             'amount' => $this->amount,
             'year' => $this->year,
-            'status' => $this->status,
+            'collected' => number_format((float) $this->payments_sum_amount_paid, 2, '.', ''),
         ];
     }
 }

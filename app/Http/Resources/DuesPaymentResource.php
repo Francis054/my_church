@@ -16,11 +16,13 @@ class DuesPaymentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'member_id' => $this->member_id,
+            'member_name' => $this->member->full_name,
+            'dues_id' => $this->dues_id,
+            'dues_year' => $this->dues->year,
             'amount_paid' => $this->amount_paid,
             'balance' => $this->balance,
-
+            'paid_on' => $this->paid_on?->toDateString(),
         ];
     }
 }

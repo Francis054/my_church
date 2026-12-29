@@ -6,112 +6,60 @@ use App\Enum\APIActions;
 use App\Http\Controllers\AppBaseController;
 use App\Http\Resources\TitheResource;
 use App\Interfaces\TitheInterface;
+use App\Support\Money;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class TitheAPIController extends AppBaseController
 {
-    private TitheInterface $tithe_interface;
+    public function __construct(private TitheInterface $tithe_interface) {}
 
-    public function __construct(TitheInterface $tithe_interface)
+    public function index(): JsonResponse
     {
-        $this->tithe_interface = $tithe_interface;
+        return $this->successResponse(TitheResource::collection($this->tithe_interface->all()), APIActions::GET);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request): JsonResponse
     {
-        try {
-            $response = $this->tithe_interface->all();
+        $data = $request->validate($this->rules());
+        $data['user_id'] = $request->user()->id;
 
-            return $this->successResponse(TitheResource::collection($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new TitheResource($this->tithe_interface->create($data)), APIActions::CREATED);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show(int $tithe): JsonResponse
     {
-
-        try {
-            $validator = Validator::make($request->all(), [
-                'user_id' => 'required|integer',
-                'member_id' => 'required|integer',
-                'amount_paid' => 'required|integer',
-
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->tithe_interface->create($request->all());
-
-            return $this->successResponse(new TitheResource($response), APIActions::CREATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new TitheResource($this->tithe_interface->find($tithe)), APIActions::GET);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, int $tithe): JsonResponse
     {
-        try {
-            $response = $this->tithe_interface->find($id);
+        $this->tithe_interface->find($tithe);
+        $data = $request->validate($this->amountAndDate());
 
-            return $this->successResponse(new TitheResource($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new TitheResource($this->tithe_interface->update($tithe, $data)), APIActions::UPDATED);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(int $tithe): JsonResponse
     {
-        try {
-            $tithe = $this->tithe_interface->find($id);
-            if (empty($tithe)) {
-                return $this->errorResponse('Tithe not found', APIActions::VALIDATION);
-            }
+        $this->tithe_interface->delete($tithe);
 
-            $validator = Validator::make($request->all(), [
-                'user_id' => 'required|integer',
-                'member_id' => 'required|integer',
-                'amount_paid' => 'required|integer',
-
-            ]);
-
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->tithe_interface->update($id, $request->all());
-
-            return $this->successResponse(new TitheResource($response), APIActions::UPDATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        } //
+        return $this->successResponse(null, APIActions::DELETED);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    private function rules(): array
     {
-        try {
-            $response = $this->tithe_interface->delete($id);
+        return [
+            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->where('church_id', Auth::user()->church_id)->withoutTrashed()],
+            ...$this->amountAndDate(),
+        ];
+    }
 
-            return $this->successResponse(new TitheResource($response), APIActions::DELETED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+    /** The member of a saved tithe cannot change, only the amount and date. */
+    private function amountAndDate(): array
+    {
+        return ['amount_paid' => Money::RULE, 'paid_on' => 'required|date_format:Y-m-d|before_or_equal:today'];
     }
 }

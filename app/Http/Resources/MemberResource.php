@@ -19,7 +19,9 @@ class MemberResource extends JsonResource
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'middle_name' => $this->middle_name,
+            'full_name' => $this->full_name,
             'phone_number' => $this->phone_number,
+            'email' => $this->email,
             'home_town' => $this->home_town,
             'place_of_stay' => $this->place_of_stay,
             'parent_status' => $this->parent_status,
@@ -30,6 +32,7 @@ class MemberResource extends JsonResource
             'spouse_number' => $this->spouse_number,
             'number_of_children' => $this->number_of_children,
             'position' => $this->position,
+            'joined_on' => $this->created_at?->toDateString(),
         ];
     }
 }

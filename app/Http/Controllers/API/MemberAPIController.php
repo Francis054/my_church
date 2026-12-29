@@ -6,131 +6,63 @@ use App\Enum\APIActions;
 use App\Http\Controllers\AppBaseController;
 use App\Http\Resources\MemberResource;
 use App\Interfaces\MemberInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class MemberAPIController extends AppBaseController
 {
-    private MemberInterface $member_interface;
+    public function __construct(private MemberInterface $member_interface) {}
 
-    public function __construct(MemberInterface $member_interface)
+    public function index(): JsonResponse
     {
-        $this->member_interface = $member_interface;
+        return $this->successResponse(MemberResource::collection($this->member_interface->all()), APIActions::GET);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request): JsonResponse
     {
-        try {
-            $response = $this->member_interface->all();
+        $data = $request->validate($this->rules());
 
-            return $this->successResponse(MemberResource::collection($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new MemberResource($this->member_interface->create($data)), APIActions::CREATED);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show(int $member): JsonResponse
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'first_name' => 'required|string|min:3|max:45',
-                'last_name' => 'required|string|min:3|max:45',
-                'middle_name' => 'string|min:3|max:25',
-                'phone_number' => 'required|string|min:10|max:10',
-                'home_town' => 'required|string',
-                'place_of_stay' => 'required|string',
-                'parent_status' => 'boolean',
-                'parent_name' => 'string|min:3|max:25',
-                'parent_number' => 'string',
-                'marriage_status' => 'string|min:3|max:25',
-                'spouse_name' => 'string|min:3|max:25',
-                'spouse_number' => 'string',
-                'number_of_children' => 'integer',
-                'position' => 'string',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->member_interface->create($request->all());
-
-            return $this->successResponse(new MemberResource($response), APIActions::CREATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new MemberResource($this->member_interface->find($member)), APIActions::GET);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, int $member): JsonResponse
     {
+        $this->member_interface->find($member);
+        $data = $request->validate($this->rules());
 
-        try {
-            $response = $this->member_interface->find($id);
-
-            return $this->successResponse(new MemberResource($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new MemberResource($this->member_interface->update($member, $data)), APIActions::UPDATED);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(int $member): JsonResponse
     {
-        try {
-            $dues = $this->member_interface->find($id);
-            if (empty($dues)) {
-                return $this->errorResponse('Member not found', APIActions::VALIDATION);
-            }
+        $this->member_interface->delete($member);
 
-            $validator = Validator::make($request->all(), [
-                'first_name' => 'required|string|min:3|max:25',
-                'last_name' => 'required|string|min:3|max:25',
-                'middle_name' => 'string|min:3|max:25',
-                'phone_number' => 'required|string|min:10|max:10',
-                'home_town' => 'required|string',
-                'place of stay' => 'required|string',
-                'parent_status' => 'boolean|required',
-                'parent_name' => 'string|min:3|max:25',
-                'parent_number' => 'string',
-                'marriage_status' => 'string|min:3|max:25',
-                'spouse_name' => 'string|min:3|max:25',
-                'spouse_number' => 'string',
-                'number_of_children' => 'integer',
-                'position' => 'string',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->member_interface->update($id, $request->all());
-
-            return $this->successResponse(new MemberResource($response), APIActions::UPDATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(null, APIActions::DELETED);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    private function rules(): array
     {
-        try {
-            $response = $this->member_interface->delete($id);
-
-            return $this->successResponse(new MemberResource($response), APIActions::DELETED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return [
+            'first_name' => 'required|string|min:2|max:45',
+            'last_name' => 'required|string|min:2|max:45',
+            'middle_name' => 'nullable|string|max:45',
+            'phone_number' => 'required|digits:10',
+            'email' => 'nullable|email|max:255',
+            'home_town' => 'required|string|max:255',
+            'place_of_stay' => 'required|string|max:255',
+            'parent_status' => 'nullable|boolean',
+            'parent_name' => 'nullable|string|max:90',
+            'parent_number' => 'nullable|digits:10',
+            'marriage_status' => 'nullable|in:single,married,divorced,widowed',
+            'spouse_name' => 'nullable|string|max:90',
+            'spouse_number' => 'nullable|digits:10',
+            'number_of_children' => 'integer|min:0|max:50',
+            'position' => 'string|max:60',
+        ];
     }
 }

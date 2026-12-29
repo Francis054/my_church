@@ -5,6 +5,7 @@ use App\Http\Controllers\API\ChurchAPIController;
 use App\Http\Controllers\API\DuesAPIController;
 use App\Http\Controllers\API\DuesPaymentAPIController;
 use App\Http\Controllers\API\MemberAPIController;
+use App\Http\Controllers\API\SummaryAPIController;
 use App\Http\Controllers\API\TitheAPIController;
 use App\Http\Controllers\API\UserAPIController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Everyone on the staff can look things up.
     Route::get('church', [ChurchAPIController::class, 'show']);
+    Route::get('summary', SummaryAPIController::class);
     Route::apiResource('members', MemberAPIController::class)->only(['index', 'show']);
 
     Route::middleware('role:secretary')->group(function () {
@@ -29,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Who gave what is private, so only the treasurer and admins see it.
     Route::middleware('role:treasurer')->group(function () {
+        Route::get('dues/{due}/statement', [DuesAPIController::class, 'statement']);
         Route::apiResource('dues', DuesAPIController::class);
         Route::apiResource('dues_payments', DuesPaymentAPIController::class);
         Route::apiResource('tithes', TitheAPIController::class);
