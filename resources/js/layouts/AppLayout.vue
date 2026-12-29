@@ -83,6 +83,9 @@ watch(
                     </ul>
                 </template>
             </nav>
+            <a class="sidebar-nav-item sidebar-foot" :href="`/c/${session.church.slug}`" target="_blank" rel="noopener">
+                <Icon name="external-link" /> View website
+            </a>
         </aside>
         <div class="sidebar-backdrop" @click="setOpen(false)"></div>
 

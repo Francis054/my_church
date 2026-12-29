@@ -4,6 +4,7 @@ import { onBeforeRouteLeave } from 'vue-router';
 import ChoiceGroup from '../../components/ChoiceGroup.vue';
 import ColorField from '../../components/ColorField.vue';
 import FormField from '../../components/FormField.vue';
+import Icon from '../../components/Icon.vue';
 import ImageUpload from '../../components/ImageUpload.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import SitePreview from '../../components/site/SitePreview.vue';
@@ -111,7 +112,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeClosi
 </script>
 
 <template>
-    <PageHeader eyebrow="Settings" title="Branding" />
+    <PageHeader eyebrow="Settings" title="Branding">
+        <a class="btn btn-secondary" :href="`/c/${session.church.slug}`" target="_blank" rel="noopener">
+            <Icon name="external-link" /> View website
+        </a>
+    </PageHeader>
 
     <div class="studio">
         <form id="branding-form" class="stack" @submit.prevent="save">

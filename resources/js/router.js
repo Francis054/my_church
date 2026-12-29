@@ -17,6 +17,8 @@ const router = createRouter({
             component: () => import('./pages/Register.vue'),
             meta: { title: 'Register', guest: true },
         },
+        // A church's public website. It sets that church's colours itself.
+        { path: '/c/:slug', component: () => import('./pages/ChurchWebsite.vue'), meta: { branded: true } },
         {
             path: '/app',
             component: () => import('./layouts/AppLayout.vue'),
