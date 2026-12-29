@@ -2,84 +2,132 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Enum\APIActions;
+use App\Enum\Role;
 use App\Http\Controllers\AppBaseController;
+use App\Http\Resources\ChurchResource;
+use App\Http\Resources\UserResource;
+use App\Interfaces\ChurchInterface;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthAPIController extends AppBaseController
 {
-    /**
-     * Get a JWT via given credentials.
-     *
-     * @return JsonResponse
-     */
-    public function login()
-    {
-        $credentials = request(['email', 'password']);
-
-        if (request(['remember_token'])) {
-            Auth::factory()->setTTL(43200);
-        } else {
-            Auth::factory()->setTTL(180);
-        }
-
-        if (! $token = Auth::attempt($credentials)) {
-            return $this->errorResponse('Unauthorized Account', 401);
-        }
-
-        return $this->respondWithToken($token);
-    }
+    public function __construct(private ChurchInterface $church_interface) {}
 
     /**
-     * Get the authenticated User.
-     *
-     * @return JsonResponse
+     * Open an account for a new church. The person who does it becomes its admin.
      */
-    public function getAuthUser()
+    public function register(Request $request): JsonResponse
     {
-        return response()->json(Auth::user());
-    }
-
-    /**
-     * Log the user out (Invalidate the token).
-     *
-     * @return JsonResponse
-     */
-    public function logout()
-    {
-        Auth::logout();
-
-        return $this->successResponse([], 'Successfully logged out', 200);
-    }
-
-    /**
-     * Refresh a token.
-     *
-     * @return JsonResponse
-     */
-    public function refresh()
-    {
-        return $this->respondWithToken(Auth::refresh());
-    }
-
-    /**
-     * Get the token array structure.
-     *
-     * @param  string  $token
-     * @return JsonResponse
-     */
-    protected function respondWithToken($token)
-    {
-        $user = Auth::user();
-        if ($user->verified === 0) {
-            return $this->errorResponse('Account has not been verified', 402);
-        }
-
-        return response()->json([
-            'access_token' => $token,
-            'token_type' => 'bearer',
-            // 'user' => new AuthResource($user),
-            'permissions' => $user->getAllPermissions()->pluck('name'),
+        $data = $request->validate([
+            ...ChurchAPIController::rules('church.'),
+            'first_name' => 'required|string|min:2|max:45',
+            'last_name' => 'required|string|min:2|max:45',
+            'email' => 'required|email|max:255|unique:users',
+            'phone_number' => 'required|digits:10|unique:users',
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
+
+        $user = DB::transaction(function () use ($data) {
+            $church = $this->church_interface->create($data['church']);
+            $user = new User([...$data, 'role' => Role::ADMIN]);
+            $user->church()->associate($church)->save();
+
+            return $user;
+        });
+
+        return $this->signIn($request, $user, false, 201);
+    }
+
+    public function login(Request $request): JsonResponse
+    {
+        $credentials = $request->validate([
+            'email' => 'required|string',
+            'password' => 'required|string',
+            'remember' => 'boolean',
+        ]);
+
+        $guard = Auth::guard('web');
+        if (! $guard->validate(['email' => $credentials['email'], 'password' => $credentials['password']])) {
+            throw ValidationException::withMessages(['email' => 'The email or password is not correct.']);
+        }
+
+        return $this->signIn($request, $guard->getLastAttempted(), $request->boolean('remember'));
+    }
+
+    public function me(Request $request): JsonResponse
+    {
+        return $this->successResponse($this->account($request->user()), APIActions::GET);
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => 'required|string',
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $user = $request->user();
+        if (! Hash::check($data['current_password'], $user->password)) {
+            throw ValidationException::withMessages(['current_password' => 'Your current password is not correct.']);
+        }
+
+        // Sessions on other devices end by themselves once the password changes.
+        $user->update(['password' => $data['password']]);
+        $user->tokens()->delete();
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+        }
+
+        return $this->successResponse(null, APIActions::UPDATED);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
+
+        if ($request->hasSession()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return $this->successResponse(null, APIActions::DELETED);
+    }
+
+    /** The website gets a session cookie. Any other client gets a bearer token. */
+    private function signIn(Request $request, User $user, bool $remember, int $status = 200): JsonResponse
+    {
+        $data = $this->account($user);
+
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($user, $remember);
+            $request->session()->regenerate();
+        } else {
+            $data['access_token'] = $user->createToken('api')->plainTextToken;
+            $data['token_type'] = 'bearer';
+        }
+
+        return response()->json(['data' => $data, 'message' => 'Signed in'], $status);
+    }
+
+    private function account(User $user): array
+    {
+        return [
+            'user' => new UserResource($user),
+            'church' => $user->church ? new ChurchResource($user->church) : null,
+        ];
     }
 }

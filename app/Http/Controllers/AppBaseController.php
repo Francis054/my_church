@@ -3,69 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Enum\APIActions;
+use Illuminate\Http\JsonResponse;
 
 /**
- * @OA\Server(url="/api")
- *
- * @OA\Info(
- *   title="Rent for Me Api",
- *   version="1.0.0",
- *   description="Rent for Me Api Documentation",
- *
- *   @OA\Contact(
- *          name="Nyarko Isaac Kwadwo",
- *          url="https://arnsoninnovate.com",
- *          email="nyarkorep@gmail.com",
- *   )
- * )
- *
- * This class should be parent class for other API controllers
- * Class AppBaseController
+ * Parent of every API controller. Errors are turned into JSON in bootstrap/app.php.
  */
 class AppBaseController extends Controller
 {
-    public function successResponse($data, $actionType)
+    protected function successResponse(mixed $data, APIActions $action): JsonResponse
     {
-        switch ($actionType) {
-            case APIActions::GET:
-                return response()->json([
-                    'data' => $data,
-                    'message' => 'Data retrieved successful',
-                ], 200);
-            case APIActions::CREATED:
-                return response()->json([
-                    'data' => $data,
-                    'message' => 'Data created successful',
-                ], 201);
-            case APIActions::UPDATED:
-                return response()->json([
-                    'data' => $data,
-                    'message' => 'Data updated successful',
-                ], 201);
-            case APIActions::DELETED:
-                return response()->json([
-                    'data' => $data,
-                    'message' => 'Data deleted successful',
-                ], 204);
-            default:
-                return response()->json([
-                    'data' => $data,
-                    'message' => 'Unknown status code',
-                ], 418);
-        }
+        [$message, $status] = match ($action) {
+            APIActions::GET => ['Data retrieved successfully', 200],
+            APIActions::CREATED => ['Data created successfully', 201],
+            APIActions::UPDATED => ['Data updated successfully', 200],
+            APIActions::DELETED => ['Data deleted successfully', 200],
+            default => ['', 200],
+        };
+
+        return response()->json(['data' => $data, 'message' => $message], $status);
     }
 
-    public function errorResponse($data, $actionType)
+    protected function errorResponse(mixed $data, APIActions $action): JsonResponse
     {
-        switch ($actionType) {
-            case APIActions::VALIDATION:
-                return response()->json([
-                    'error' => $data,
-                ], 422);
-            default:
-                return response()->json([
-                    'error' => $data,
-                ], 500);
-        }
+        return response()->json(['error' => $data], $action === APIActions::VALIDATION ? 422 : 500);
     }
 }

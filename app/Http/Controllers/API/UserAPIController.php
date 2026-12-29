@@ -3,117 +3,66 @@
 namespace App\Http\Controllers\API;
 
 use App\Enum\APIActions;
+use App\Enum\Role;
 use App\Http\Controllers\AppBaseController;
 use App\Http\Resources\UserResource;
 use App\Interfaces\UserInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
+/** The church's staff accounts. Only an admin reaches these. */
 class UserAPIController extends AppBaseController
 {
-    private UserInterface $user_interface;
+    public function __construct(private UserInterface $user_interface) {}
 
-    public function __construct(UserInterface $user_interface)
+    public function index(): JsonResponse
     {
-        $this->user_interface = $user_interface;
+        return $this->successResponse(UserResource::collection($this->user_interface->all()), APIActions::GET);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(Request $request): JsonResponse
     {
-        try {
-            $response = $this->user_interface->all();
+        $user = $this->user_interface->create($request->validate($this->rules()));
 
-            return $this->successResponse(UserResource::collection($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new UserResource($user), APIActions::CREATED);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function show(int $user): JsonResponse
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'first_name' => 'required|string|min:3|max:25',
-                'last_name' => 'required|string|min:3|max:25',
-                'middle_name' => 'string|min:3|max:25',
-                'phone_number' => 'string|min:10|max:10',
-                'email' => 'required|string',
-                'password' => 'required|min:8',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->user_interface->create($request->all());
-
-            return $this->successResponse(new UserResource($response), APIActions::CREATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(new UserResource($this->user_interface->find($user)), APIActions::GET);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function update(Request $request, int $user): JsonResponse
     {
-        try {
-            $response = $this->user_interface->find($id);
+        $this->user_interface->find($user);
+        $data = $request->validate($this->rules($user));
 
-            return $this->successResponse(new UserResource($response), APIActions::GET);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        // Otherwise an admin could lock the whole church out of its settings.
+        abort_if($user === $request->user()->id && $data['role'] !== Role::ADMIN->value, 409, 'You cannot remove your own admin role.');
+
+        return $this->successResponse(new UserResource($this->user_interface->update($user, $data)), APIActions::UPDATED);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Request $request, int $user): JsonResponse
     {
-        try {
-            $user = $this->user_interface->find($id);
-            if (empty($user)) {
-                return $this->errorResponse('User not found', APIActions::VALIDATION);
-            }
+        abort_if($user === $request->user()->id, 409, 'You cannot delete your own account.');
+        $this->user_interface->delete($user);
 
-            $validator = Validator::make($request->all(), [
-                'first_name' => 'required|string|min:3|max:25',
-                'last_name' => 'required|string|min:3|max:25',
-                'middle_name' => 'string|min:3|max:25',
-                'phone_number' => 'string|min:10|max:10',
-                'email' => 'required|string',
-                'password' => 'required|min:8',
-            ]);
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
-            }
-
-            $response = $this->user_interface->update($id, $request->all());
-
-            return $this->successResponse(new UserResource($response), APIActions::UPDATED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return $this->successResponse(null, APIActions::DELETED);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    private function rules(?int $id = null): array
     {
-        try {
-            $response = $this->user_interface->delete($id);
-
-            return $this->successResponse(new UserResource($response), APIActions::DELETED);
-        } catch (\Throwable $th) {
-            return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
-        }
+        return [
+            'first_name' => 'required|string|min:2|max:45',
+            'last_name' => 'required|string|min:2|max:45',
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($id)],
+            'phone_number' => ['required', 'digits:10', Rule::unique('users')->ignore($id)],
+            'role' => ['required', Rule::enum(Role::class)],
+            // Staff change their own password; an admin only sets the first one.
+            ...($id ? [] : ['password' => ['required', Password::min(8)]]),
+        ];
     }
 }

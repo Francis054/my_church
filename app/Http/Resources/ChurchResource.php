@@ -17,13 +17,13 @@ class ChurchResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'slug' => $this->slug,
+            'head_pastor' => $this->head_pastor,
             'phone_number' => $this->phone_number,
             'location' => $this->location,
             'address' => $this->address,
             'email' => $this->email,
             'mission_statement' => $this->mission_statement,
-            'logo' => $this->logo,
-
         ];
     }
 }
