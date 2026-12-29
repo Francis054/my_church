@@ -17,6 +17,7 @@ class UserAPIController extends AppBaseController
     {
         $this->user_interface = $user_interface;
     }
+
     /**
      * Display a listing of the resource.
      */
@@ -24,12 +25,12 @@ class UserAPIController extends AppBaseController
     {
         try {
             $response = $this->user_interface->all();
+
             return $this->successResponse(UserResource::collection($response), APIActions::GET);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
         }
     }
-
 
     /**
      * Store a newly created resource in storage.
@@ -40,16 +41,17 @@ class UserAPIController extends AppBaseController
             $validator = Validator::make($request->all(), [
                 'first_name' => 'required|string|min:3|max:25',
                 'last_name' => 'required|string|min:3|max:25',
-                'middle_name'=> 'string|min:3|max:25',
+                'middle_name' => 'string|min:3|max:25',
                 'phone_number' => 'string|min:10|max:10',
                 'email' => 'required|string',
-                'password' => 'required|min:8'
+                'password' => 'required|min:8',
             ]);
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
             }
 
             $response = $this->user_interface->create($request->all());
+
             return $this->successResponse(new UserResource($response), APIActions::CREATED);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
@@ -63,13 +65,12 @@ class UserAPIController extends AppBaseController
     {
         try {
             $response = $this->user_interface->find($id);
+
             return $this->successResponse(new UserResource($response), APIActions::GET);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
         }
     }
-
-
 
     /**
      * Update the specified resource in storage.
@@ -82,19 +83,20 @@ class UserAPIController extends AppBaseController
                 return $this->errorResponse('User not found', APIActions::VALIDATION);
             }
 
-             $validator = Validator::make($request->all(), [
+            $validator = Validator::make($request->all(), [
                 'first_name' => 'required|string|min:3|max:25',
                 'last_name' => 'required|string|min:3|max:25',
-                'middle_name'=> 'string|min:3|max:25',
+                'middle_name' => 'string|min:3|max:25',
                 'phone_number' => 'string|min:10|max:10',
                 'email' => 'required|string',
-                'password' => 'required|min:8'
+                'password' => 'required|min:8',
             ]);
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors(), APIActions::VALIDATION);
             }
 
             $response = $this->user_interface->update($id, $request->all());
+
             return $this->successResponse(new UserResource($response), APIActions::UPDATED);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);
@@ -106,8 +108,9 @@ class UserAPIController extends AppBaseController
      */
     public function destroy(string $id)
     {
-         try {
+        try {
             $response = $this->user_interface->delete($id);
+
             return $this->successResponse(new UserResource($response), APIActions::DELETED);
         } catch (\Throwable $th) {
             return $this->errorResponse($th->getMessage(), APIActions::SERVER_ERROR);

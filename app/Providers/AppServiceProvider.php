@@ -8,8 +8,6 @@ use App\Interfaces\DuesPaymentInterface;
 use App\Interfaces\MemberInterface;
 use App\Interfaces\TitheInterface;
 use App\Interfaces\UserInterface;
-use App\Models\DuesPayment;
-use App\Models\Tithe;
 use App\Repositories\ChurchRepository;
 use App\Repositories\DuesPaymentRepository;
 use App\Repositories\DuesRepository;

@@ -29,6 +29,4 @@ class Member extends Model
         'position',
 
     ];
-
-   
 }

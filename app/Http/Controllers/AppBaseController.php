@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enum\APIActions;
-use Illuminate\Http\JsonResponse;
 
 /**
  * @OA\Server(url="/api")
+ *
  * @OA\Info(
  *   title="Rent for Me Api",
  *   version="1.0.0",
  *   description="Rent for Me Api Documentation",
+ *
  *   @OA\Contact(
  *          name="Nyarko Isaac Kwadwo",
  *          url="https://arnsoninnovate.com",
@@ -29,27 +30,27 @@ class AppBaseController extends Controller
             case APIActions::GET:
                 return response()->json([
                     'data' => $data,
-                    'message' => 'Data retrieved successful'
+                    'message' => 'Data retrieved successful',
                 ], 200);
             case APIActions::CREATED:
                 return response()->json([
                     'data' => $data,
-                    'message' => 'Data created successful'
+                    'message' => 'Data created successful',
                 ], 201);
             case APIActions::UPDATED:
                 return response()->json([
                     'data' => $data,
-                    'message' => 'Data updated successful'
+                    'message' => 'Data updated successful',
                 ], 201);
             case APIActions::DELETED:
                 return response()->json([
                     'data' => $data,
-                    'message' => 'Data deleted successful'
+                    'message' => 'Data deleted successful',
                 ], 204);
             default:
                 return response()->json([
                     'data' => $data,
-                    'message' => 'Unknown status code'
+                    'message' => 'Unknown status code',
                 ], 418);
         }
     }
@@ -59,11 +60,11 @@ class AppBaseController extends Controller
         switch ($actionType) {
             case APIActions::VALIDATION:
                 return response()->json([
-                    'error' => $data
+                    'error' => $data,
                 ], 422);
             default:
                 return response()->json([
-                    'error' => $data
+                    'error' => $data,
                 ], 500);
         }
     }

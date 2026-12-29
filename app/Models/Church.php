@@ -10,7 +10,7 @@ class Church extends Model
 {
     use HasFactory, SoftDeletes;
 
-    public $table = "churches";
+    public $table = 'churches';
 
     protected $fillable = [
         'name',

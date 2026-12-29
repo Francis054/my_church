@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 class DuesPaymentRepository implements DuesPaymentInterface
 {
     private DuesPayment $dues_payment;
+
     /**
      * Create a new class instance.
      */
@@ -17,9 +18,8 @@ class DuesPaymentRepository implements DuesPaymentInterface
         $this->dues_payment = $dues_payment;
     }
 
-
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function all(): Collection
     {
@@ -32,31 +32,34 @@ class DuesPaymentRepository implements DuesPaymentInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function create(array $data): DuesPayment
     {
         $dues_payment = $this->dues_payment->create($data);
+
         return $dues_payment;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function update(int $id, array $data): DuesPayment
     {
         $dues_payment = $this->find($id);
         $dues_payment->update($data);
+
         return $dues_payment;
-   }
+    }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function delete(int $id): DuesPayment
     {
         $dues_payment = $this->find($id);
         $dues_payment->delete();
+
         return $dues_payment;
     }
 }

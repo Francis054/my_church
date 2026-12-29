@@ -15,7 +15,7 @@ class TitheResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            "id"=> $this->id,
+            'id' => $this->id,
             'member_id' => $this->member_id,
             'amount_paid' => $this->amount_paid,
 

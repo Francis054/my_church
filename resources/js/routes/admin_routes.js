@@ -1,11 +1,11 @@
 export default [
     {
-        path: "/admin",
-        component: "",
+        path: '/admin',
+        component: '',
         children: [
             {
-                path: "",
-                name: "Dashboard",
+                path: '',
+                name: 'Dashboard',
                 component: () => import('../admin/index.vue'),
             },
         ],

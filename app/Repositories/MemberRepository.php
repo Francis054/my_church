@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class MemberRepository implements MemberInterface
 {
-   private Member $member;
+    private Member $member;
+
     /**
      * Create a new class instance.
      */
@@ -17,9 +18,8 @@ class MemberRepository implements MemberInterface
         $this->member = $member;
     }
 
-
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function all(): Collection
     {
@@ -32,32 +32,34 @@ class MemberRepository implements MemberInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function create(array $data): Member
     {
         $member = $this->member->create($data);
+
         return $member;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function update(int $id, array $data): Member
     {
         $member = $this->find($id);
         $member->update($data);
+
         return $member;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function delete(int $id): Member
     {
         $member = $this->find($id);
         $member->delete();
+
         return $member;
     }
 }
-

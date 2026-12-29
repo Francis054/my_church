@@ -16,7 +16,6 @@ Route::group(['middleware' => 'api', 'prefix' => 'auth'], function () {
     Route::post('logout', [AuthAPIController::class, 'logout']);
 });
 
-
 Route::group([], function () {
     Route::resource('users', UserAPIController::class);
     Route::resource('churches', ChurchAPIController::class);
@@ -25,12 +24,4 @@ Route::group([], function () {
     Route::resource('dues_payments', DuesPaymentAPIController::class);
     Route::resource('tithes', TitheAPIController::class);
 
-
-
 });
-
-
-
-
-
-

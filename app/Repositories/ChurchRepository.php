@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 class ChurchRepository implements ChurchInterface
 {
     private Church $church;
+
     /**
      * Create a new class instance.
      */
@@ -18,7 +19,7 @@ class ChurchRepository implements ChurchInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function all(): Collection
     {
@@ -31,31 +32,34 @@ class ChurchRepository implements ChurchInterface
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function create(array $data): Church
     {
         $church = $this->church->create($data);
+
         return $church;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function update(int $id, array $data): Church
     {
         $church = $this->find($id);
         $church->update($data);
+
         return $church;
     }
 
     /**
-     * @inheritDoc
+     * {@inheritDoc}
      */
     public function delete(int $id): Church
     {
         $church = $this->find($id);
         $church->delete();
+
         return $church;
     }
 }
